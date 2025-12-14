@@ -3091,9 +3091,9 @@ const LanguageProvider = ({ children }) => {
     }
   }, [language]);
 
-  // Translation function
-  const t = useCallback((key) => {
-    return getTranslation(translations, key, language);
+  // Translation function with parameter support
+  const t = useCallback((key, params = {}) => {
+    return getTranslation(translations, key, language, params);
   }, [language]);
 
   // Toggle between languages
@@ -3188,8 +3188,6 @@ const NavBar = ({ activeTab, setActiveTab, onUserClick }) => {
           let label;
           if (id === 'pickleball') {
             label = language === 'vi' ? 'PB' : 'Pickle';
-          } else if (id === 'profile') {
-            label = 'Family';
           } else {
             label = t(labelKey);
           }
@@ -3973,7 +3971,7 @@ const WeatherCard = ({ compact }) => {
       <div className="bg-gradient-to-br from-amber-900/30 via-orange-900/20 to-stone-900/50 rounded-3xl p-5 border border-amber-800/30">
         <div className="flex items-center gap-2 text-rose-400">
           <AlertTriangle size={18} />
-          <span className="text-sm">{error || 'Weather unavailable'}</span>
+          <span className="text-sm">{error || t('weather.unavailable')}</span>
         </div>
       </div>
     );
@@ -4025,7 +4023,7 @@ const WeatherCard = ({ compact }) => {
         <div className="text-center">
           <Sun size={14} className="text-orange-400 mx-auto mb-1" />
           <p className="text-amber-50 text-sm font-medium">{Math.round(current.uv_index)}</p>
-          <p className="text-stone-500 text-[10px]">UV Index</p>
+          <p className="text-stone-500 text-[10px]">{t('weather.uvIndex')}</p>
         </div>
         <div className="text-center">
           <Sunset size={14} className="text-rose-400 mx-auto mb-1" />
@@ -4060,7 +4058,7 @@ const WeatherCard = ({ compact }) => {
 
       {/* Golf Weather Tip */}
       <div className="mt-4 p-3 bg-teal-900/20 rounded-xl border border-teal-700/30">
-        <p className="text-teal-400 text-xs font-semibold mb-1">⛳ Golf Weather</p>
+        <p className="text-teal-400 text-xs font-semibold mb-1">{t('weather.golfWeather')}</p>
         <p className="text-stone-400 text-xs">
           {current.wind_speed_10m < 10
             ? "Perfect conditions for golf today! Light winds won't affect your game."
@@ -4098,7 +4096,7 @@ const AccommodationCard = () => {
         <div className="p-2 bg-blue-500/20 rounded-xl">
           <Home size={20} className="text-blue-400" />
         </div>
-        <h2 className="text-blue-50 font-bold text-lg">Where We're Staying</h2>
+        <h2 className="text-blue-50 font-bold text-lg">{t('home.sections.whereStaying')}</h2>
       </div>
 
       {/* Address */}
@@ -4133,7 +4131,7 @@ const AccommodationCard = () => {
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
             <Wifi size={16} className="text-blue-400" />
-            <span className="text-blue-300 font-semibold text-sm">WiFi Credentials</span>
+            <span className="text-blue-300 font-semibold text-sm">{t('home.accommodation.wifiCredentials')}</span>
           </div>
         </div>
         <div className="space-y-1">
@@ -4174,7 +4172,7 @@ const AccommodationCard = () => {
       <div className="mb-4">
         <div className="flex items-center gap-2 mb-2">
           <Phone size={14} className="text-blue-400" />
-          <span className="text-stone-400 text-sm">Host: <span className="text-amber-50 font-medium">{ACCOMMODATION.contact.name}</span></span>
+          <span className="text-stone-400 text-sm">{t('home.accommodation.host')}: <span className="text-amber-50 font-medium">{ACCOMMODATION.contact.name}</span></span>
         </div>
         <div className="flex flex-col sm:flex-row gap-2">
           <a
@@ -4492,7 +4490,7 @@ const GolfDetailModal = ({ course, onClose }) => {
             <div className="bg-amber-900/30 border border-amber-700/50 rounded-2xl p-4 flex items-start gap-3">
               <AlertTriangle size={20} className="text-amber-400 flex-shrink-0 mt-0.5" />
               <div>
-                <h4 className="text-amber-400 font-semibold text-sm">Course Status</h4>
+                <h4 className="text-amber-400 font-semibold text-sm">{t('golf.card.courseStatus')}</h4>
                 <p className="text-amber-200/80 text-sm">{course.status}</p>
               </div>
             </div>
@@ -4518,11 +4516,11 @@ const GolfDetailModal = ({ course, onClose }) => {
 
           <div className="grid grid-cols-2 gap-3">
             <div className="bg-stone-900/60 rounded-2xl p-3">
-              <p className="text-stone-500 text-[10px] uppercase">Price Range</p>
+              <p className="text-stone-500 text-[10px] uppercase">{t('golf.card.priceRange')}</p>
               <p className="text-amber-400 font-bold">{course.priceRange}</p>
             </div>
             <div className="bg-stone-900/60 rounded-2xl p-3">
-              <p className="text-stone-500 text-[10px] uppercase">Wind Protection</p>
+              <p className="text-stone-500 text-[10px] uppercase">{t('golf.card.windProtection')}</p>
               <p className="text-amber-50 font-bold">{course.windProtection}</p>
             </div>
           </div>
@@ -4531,7 +4529,7 @@ const GolfDetailModal = ({ course, onClose }) => {
           <div className="bg-gradient-to-br from-teal-900/30 to-emerald-900/20 rounded-2xl p-4 border border-teal-700/30">
             <div className="flex items-center gap-2 mb-2">
               <Star size={16} className="text-amber-400" />
-              <h4 className="text-amber-400 text-xs font-semibold uppercase tracking-wider">Signature Hole</h4>
+              <h4 className="text-amber-400 text-xs font-semibold uppercase tracking-wider">{t('golf.card.signatureHole')}</h4>
             </div>
             <p className="text-teal-300 font-bold">{course.signature.hole} — Par {course.signature.par}</p>
             <p className="text-stone-300 text-sm mt-1">{course.signature.description}</p>
@@ -4541,7 +4539,7 @@ const GolfDetailModal = ({ course, onClose }) => {
           <div className="bg-stone-900/60 rounded-2xl p-4">
             <div className="flex items-center gap-2 mb-2">
               <Clock size={16} className="text-teal-400" />
-              <h4 className="text-amber-400 text-xs font-semibold uppercase tracking-wider">Best Time to Play</h4>
+              <h4 className="text-amber-400 text-xs font-semibold uppercase tracking-wider">{t('golf.card.bestTimeToPlay')}</h4>
             </div>
             <p className="text-amber-50 font-semibold">{course.bestTime}</p>
             <p className="text-stone-400 text-sm">{course.bestTimeDetail}</p>
@@ -4551,7 +4549,7 @@ const GolfDetailModal = ({ course, onClose }) => {
           <div className="bg-gradient-to-br from-amber-900/30 to-orange-900/20 rounded-2xl p-4 border border-amber-700/30">
             <div className="flex items-center gap-2 mb-2">
               <Sun size={16} className="text-amber-400" />
-              <h4 className="text-amber-400 text-xs font-semibold uppercase tracking-wider">December Suitability</h4>
+              <h4 className="text-amber-400 text-xs font-semibold uppercase tracking-wider">{t('golf.card.decemberSuitability')}</h4>
             </div>
             <p className="text-amber-100 text-sm">{course.decemberSuitability}</p>
           </div>
@@ -4560,7 +4558,7 @@ const GolfDetailModal = ({ course, onClose }) => {
           <div className="bg-stone-900/60 rounded-2xl p-4">
             <div className="flex items-center gap-2 mb-2">
               <Users size={16} className="text-purple-400" />
-              <h4 className="text-amber-400 text-xs font-semibold uppercase tracking-wider">Vibe Check</h4>
+              <h4 className="text-amber-400 text-xs font-semibold uppercase tracking-wider">{t('golf.card.vibeCheck')}</h4>
             </div>
             <p className="text-stone-300 text-sm">{course.vibe}</p>
           </div>
@@ -5192,7 +5190,7 @@ const PickleballDetailModal = ({ venue, onClose }) => {
           <div className="bg-stone-900/60 rounded-2xl p-4">
             <div className="flex items-center gap-2 mb-2">
               <Clock size={16} className="text-lime-400" />
-              <h4 className="text-amber-400 text-xs font-semibold uppercase tracking-wider">Best Time to Play</h4>
+              <h4 className="text-amber-400 text-xs font-semibold uppercase tracking-wider">{t('pickleball.card.bestTime')}</h4>
             </div>
             <p className="text-amber-50 font-semibold">{venue.bestTime}</p>
           </div>
@@ -5201,7 +5199,7 @@ const PickleballDetailModal = ({ venue, onClose }) => {
           <div className="bg-gradient-to-br from-amber-900/30 to-orange-900/20 rounded-2xl p-4 border border-amber-700/30">
             <div className="flex items-center gap-2 mb-2">
               <Calendar size={16} className="text-amber-400" />
-              <h4 className="text-amber-400 text-xs font-semibold uppercase tracking-wider">December Tips</h4>
+              <h4 className="text-amber-400 text-xs font-semibold uppercase tracking-wider">{t('pickleball.card.decemberTip')}</h4>
             </div>
             <p className="text-amber-100 text-sm">{venue.decemberTip}</p>
           </div>
@@ -5210,7 +5208,7 @@ const PickleballDetailModal = ({ venue, onClose }) => {
           <div className="bg-stone-900/60 rounded-2xl p-4">
             <div className="flex items-center gap-2 mb-2">
               <Users size={16} className="text-purple-400" />
-              <h4 className="text-amber-400 text-xs font-semibold uppercase tracking-wider">Vibe Check</h4>
+              <h4 className="text-amber-400 text-xs font-semibold uppercase tracking-wider">{t('pickleball.card.vibe')}</h4>
             </div>
             <p className="text-stone-300 text-sm">{venue.vibe}</p>
           </div>
@@ -5219,7 +5217,7 @@ const PickleballDetailModal = ({ venue, onClose }) => {
           <div className="bg-stone-900/60 rounded-2xl p-4">
             <div className="flex items-center gap-2 mb-2">
               <Car size={16} className="text-stone-400" />
-              <h4 className="text-amber-400 text-xs font-semibold uppercase tracking-wider">Parking & Access</h4>
+              <h4 className="text-amber-400 text-xs font-semibold uppercase tracking-wider">{t('pickleball.card.parking')}</h4>
             </div>
             <p className="text-stone-300 text-sm">{venue.parking}</p>
           </div>
@@ -6231,6 +6229,7 @@ const PACKING_LIST = {
 };
 
 const HomePage = ({ setActiveTab, setDetailItem }) => {
+  const { t, language } = useLanguage();
   const featuredCourse = GOLF_COURSES.find(c => c.id === 5); // Escena
   const [homeTab, setHomeTab] = useState('overview');
   const [packingChecked, setPackingChecked] = useState(() => {
@@ -6269,8 +6268,8 @@ const HomePage = ({ setActiveTab, setDetailItem }) => {
             <Sun size={16} className="text-amber-400" />
             <WeatherCard compact />
           </div>
-          <h1 className="text-3xl font-bold text-amber-50 tracking-tight">Palm Springs</h1>
-          <p className="text-amber-400/80 text-sm font-medium">December 2025 · Family Vacation</p>
+          <h1 className="text-3xl font-bold text-amber-50 tracking-tight">{t('home.title')}</h1>
+          <p className="text-amber-400/80 text-sm font-medium">{t('home.december2025')} · {t('home.subtitle')}</p>
         </div>
       </div>
 
@@ -6278,9 +6277,9 @@ const HomePage = ({ setActiveTab, setDetailItem }) => {
         {/* Tab Navigation */}
         <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
           {[
-            { id: 'overview', label: 'Overview', icon: Home },
-            { id: 'weather', label: 'Weather Guide', icon: Sun },
-            { id: 'packing', label: 'Packing List', icon: Backpack },
+            { id: 'overview', labelKey: 'home.tabs.overview', icon: Home },
+            { id: 'weather', labelKey: 'home.tabs.weatherGuide', icon: Sun },
+            { id: 'packing', labelKey: 'home.tabs.packingList', icon: Backpack },
           ].map(tab => {
             const Icon = tab.icon;
             return (
@@ -6294,7 +6293,7 @@ const HomePage = ({ setActiveTab, setDetailItem }) => {
                 }`}
               >
                 <Icon size={16} />
-                {tab.label}
+                {t(tab.labelKey)}
                 {tab.id === 'packing' && getProgress() > 0 && (
                   <span className="ml-1 text-[10px] bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded-full">
                     {getProgress()}%
@@ -6321,8 +6320,8 @@ const HomePage = ({ setActiveTab, setDetailItem }) => {
                     <span className="text-sm font-bold text-white">{activeUser.initials}</span>
                   </div>
                   <div>
-                    <p className="text-amber-50 font-semibold text-sm">{activeUser.name}'s View</p>
-                    <p className="text-stone-500 text-xs">Tap user to switch</p>
+                    <p className="text-amber-50 font-semibold text-sm">{activeUser.name}</p>
+                    <p className="text-stone-500 text-xs">{t('home.sections.tapToSwitch')}</p>
                   </div>
                 </div>
               </div>
@@ -6357,9 +6356,9 @@ const HomePage = ({ setActiveTab, setDetailItem }) => {
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
                     <Heart size={16} className="text-rose-400" fill="currentColor" />
-                    <h4 className="text-rose-300 font-semibold text-sm">{activeUser?.name}'s Favorites</h4>
+                    <h4 className="text-rose-300 font-semibold text-sm">{t('home.favorites.title')}</h4>
                   </div>
-                  <span className="text-rose-400 text-sm font-bold">{totalFavorites} saved</span>
+                  <span className="text-rose-400 text-sm font-bold">{totalFavorites} {t('home.favorites.saved')}</span>
                 </div>
 
                 {totalFavorites > 0 ? (
@@ -6370,7 +6369,7 @@ const HomePage = ({ setActiveTab, setDetailItem }) => {
                         className="bg-stone-950/50 rounded-lg p-2 text-center hover:bg-stone-950/70 transition-colors"
                       >
                         <span className="text-xl">🏌️</span>
-                        <p className="text-rose-300 text-xs font-medium">{favoritesByType.golf} Golf</p>
+                        <p className="text-rose-300 text-xs font-medium">{favoritesByType.golf} {t('home.favorites.golf')}</p>
                       </button>
                     )}
                     {favoritesByType.restaurants > 0 && (
@@ -6379,7 +6378,7 @@ const HomePage = ({ setActiveTab, setDetailItem }) => {
                         className="bg-stone-950/50 rounded-lg p-2 text-center hover:bg-stone-950/70 transition-colors"
                       >
                         <span className="text-xl">🍽️</span>
-                        <p className="text-rose-300 text-xs font-medium">{favoritesByType.restaurants} Food</p>
+                        <p className="text-rose-300 text-xs font-medium">{favoritesByType.restaurants} {t('home.favorites.restaurants')}</p>
                       </button>
                     )}
                     {favoritesByType.pickleball > 0 && (
@@ -6388,7 +6387,7 @@ const HomePage = ({ setActiveTab, setDetailItem }) => {
                         className="bg-stone-950/50 rounded-lg p-2 text-center hover:bg-stone-950/70 transition-colors"
                       >
                         <span className="text-xl">🎾</span>
-                        <p className="text-rose-300 text-xs font-medium">{favoritesByType.pickleball} PB</p>
+                        <p className="text-rose-300 text-xs font-medium">{favoritesByType.pickleball} {t('home.favorites.pickleball')}</p>
                       </button>
                     )}
                     {favoritesByType.hiking > 0 && (
@@ -6397,7 +6396,7 @@ const HomePage = ({ setActiveTab, setDetailItem }) => {
                         className="bg-stone-950/50 rounded-lg p-2 text-center hover:bg-stone-950/70 transition-colors"
                       >
                         <span className="text-xl">🥾</span>
-                        <p className="text-rose-300 text-xs font-medium">{favoritesByType.hiking} Hikes</p>
+                        <p className="text-rose-300 text-xs font-medium">{favoritesByType.hiking} {t('home.favorites.hikes')}</p>
                       </button>
                     )}
                     {favoritesByType.activities > 0 && (
@@ -6406,7 +6405,7 @@ const HomePage = ({ setActiveTab, setDetailItem }) => {
                         className="bg-stone-950/50 rounded-lg p-2 text-center hover:bg-stone-950/70 transition-colors"
                       >
                         <span className="text-xl">🎭</span>
-                        <p className="text-rose-300 text-xs font-medium">{favoritesByType.activities} Activities</p>
+                        <p className="text-rose-300 text-xs font-medium">{favoritesByType.activities} {t('home.favorites.activities')}</p>
                       </button>
                     )}
                     {favoritesByType.daytrips > 0 && (
@@ -6415,14 +6414,14 @@ const HomePage = ({ setActiveTab, setDetailItem }) => {
                         className="bg-stone-950/50 rounded-lg p-2 text-center hover:bg-stone-950/70 transition-colors"
                       >
                         <span className="text-xl">🚗</span>
-                        <p className="text-rose-300 text-xs font-medium">{favoritesByType.daytrips} Trips</p>
+                        <p className="text-rose-300 text-xs font-medium">{favoritesByType.daytrips} {t('home.favorites.trips')}</p>
                       </button>
                     )}
                   </div>
                 ) : (
                   <div className="text-center py-2">
-                    <p className="text-stone-400 text-sm">No favorites yet</p>
-                    <p className="text-stone-500 text-xs mt-1">Tap <Heart size={12} className="inline text-rose-400" /> on courses, restaurants, or activities you like</p>
+                    <p className="text-stone-400 text-sm">{t('favorites.noFavorites.title')}</p>
+                    <p className="text-stone-500 text-xs mt-1">{t('favorites.noFavorites.subtitle')}</p>
                   </div>
                 )}
               </div>
@@ -6437,9 +6436,9 @@ const HomePage = ({ setActiveTab, setDetailItem }) => {
             {/* Golf Quick Access */}
             <div>
               <div className="flex items-center justify-between mb-3">
-                <h2 className="text-amber-50 font-bold text-lg">Today's Golf Pick</h2>
+                <h2 className="text-amber-50 font-bold text-lg">{t('home.sections.todaysPick')}</h2>
                 <button onClick={() => setActiveTab('golf')} className="text-teal-400 text-sm font-medium">
-                  All 18 Courses →
+                  {t('home.sections.allCourses')} →
                 </button>
               </div>
               <GolfCard
@@ -6450,12 +6449,12 @@ const HomePage = ({ setActiveTab, setDetailItem }) => {
 
             {/* December Golf Tips */}
             <div className="bg-gradient-to-r from-teal-900/30 to-emerald-900/20 rounded-2xl p-4 border border-teal-700/30">
-              <h3 className="text-teal-400 text-xs font-semibold uppercase tracking-wider mb-2">December Golf Tips</h3>
+              <h3 className="text-teal-400 text-xs font-semibold uppercase tracking-wider mb-2">{t('golf.proTips.title')}</h3>
               <ul className="space-y-1 text-stone-300 text-sm">
-                <li>• Book 3-4 weeks ahead for holiday rates</li>
-                <li>• Morning tees (7-10 AM) avoid afternoon winds</li>
-                <li>• Post-overseed ryegrass peaks mid-December</li>
-                <li>• Dynamic pricing spikes 20% Dec 20-31</li>
+                <li>• {t('golf.proTips.tip1')}</li>
+                <li>• {t('golf.proTips.tip2')}</li>
+                <li>• {t('golf.proTips.tip3')}</li>
+                <li>• {t('golf.proTips.tip4')}</li>
               </ul>
             </div>
           </>
@@ -6472,26 +6471,26 @@ const HomePage = ({ setActiveTab, setDetailItem }) => {
                 <div className="p-2 bg-sky-500/20 rounded-xl">
                   <Calendar size={20} className="text-sky-400" />
                 </div>
-                <h2 className="text-sky-50 font-bold text-lg">December in Palm Springs</h2>
+                <h2 className="text-sky-50 font-bold text-lg">{t('home.weatherGuide.title')}</h2>
               </div>
 
               <div className="space-y-4">
                 {/* Temperature Range */}
                 <div className="bg-stone-900/50 rounded-xl p-4">
-                  <h3 className="text-amber-400 font-semibold text-sm mb-3">Typical Temperature Range</h3>
+                  <h3 className="text-amber-400 font-semibold text-sm mb-3">{t('home.weatherGuide.typical')}</h3>
                   <div className="flex items-center justify-between">
                     <div className="text-center">
                       <p className="text-3xl font-light text-amber-50">70°</p>
-                      <p className="text-stone-500 text-xs">Avg High</p>
+                      <p className="text-stone-500 text-xs">{t('home.weatherGuide.highs')}</p>
                     </div>
                     <div className="flex-1 mx-4 h-2 bg-gradient-to-r from-blue-500 via-amber-500 to-orange-500 rounded-full"></div>
                     <div className="text-center">
                       <p className="text-3xl font-light text-blue-300">48°</p>
-                      <p className="text-stone-500 text-xs">Avg Low</p>
+                      <p className="text-stone-500 text-xs">{t('home.weatherGuide.lows')}</p>
                     </div>
                   </div>
                   <p className="text-stone-400 text-xs mt-3 text-center">
-                    Expect warm, sunny days and cool evenings. Perfect golf weather!
+                    {t('home.weatherGuide.overview')}
                   </p>
                 </div>
 
@@ -6612,8 +6611,8 @@ const HomePage = ({ setActiveTab, setDetailItem }) => {
                     <Backpack size={20} className="text-emerald-400" />
                   </div>
                   <div>
-                    <h2 className="text-emerald-50 font-bold text-lg">Packing List</h2>
-                    <p className="text-emerald-400/70 text-sm">{getCheckedItems()} of {getTotalItems()} items packed</p>
+                    <h2 className="text-emerald-50 font-bold text-lg">{t('home.packingList.title')}</h2>
+                    <p className="text-emerald-400/70 text-sm">{getCheckedItems()} / {getTotalItems()} {t('home.packingList.progress')}</p>
                   </div>
                 </div>
                 <div className="text-right">
@@ -6628,7 +6627,7 @@ const HomePage = ({ setActiveTab, setDetailItem }) => {
               </div>
               {getProgress() === 100 && (
                 <p className="text-emerald-400 text-sm mt-3 text-center font-medium">
-                  ✓ All packed and ready for Palm Springs!
+                  ✓ {t('home.packingList.complete')}
                 </p>
               )}
             </div>
@@ -6636,12 +6635,12 @@ const HomePage = ({ setActiveTab, setDetailItem }) => {
             {/* Packing Categories */}
             <div className="space-y-4">
               {[
-                { key: 'golf', label: 'Golf Gear', icon: Trophy, color: 'teal' },
-                { key: 'clothing', label: 'Clothing', icon: ShoppingBag, color: 'purple' },
-                { key: 'sun', label: 'Sun Protection', icon: Sun, color: 'amber' },
-                { key: 'health', label: 'Health & Wellness', icon: Heart, color: 'rose' },
-                { key: 'tech', label: 'Tech & Electronics', icon: Zap, color: 'blue' },
-                { key: 'documents', label: 'Documents', icon: BookOpen, color: 'orange' },
+                { key: 'golf', labelKey: 'home.packingList.categories.golf', icon: Trophy, color: 'teal' },
+                { key: 'clothing', labelKey: 'home.packingList.categories.clothing', icon: ShoppingBag, color: 'purple' },
+                { key: 'sun', labelKey: 'home.packingList.categories.sun', icon: Sun, color: 'amber' },
+                { key: 'health', labelKey: 'home.packingList.categories.health', icon: Heart, color: 'rose' },
+                { key: 'tech', labelKey: 'home.packingList.categories.tech', icon: Zap, color: 'blue' },
+                { key: 'documents', labelKey: 'home.packingList.categories.documents', icon: BookOpen, color: 'orange' },
               ].map(category => {
                 const Icon = category.icon;
                 const items = PACKING_LIST[category.key];
@@ -6663,10 +6662,10 @@ const HomePage = ({ setActiveTab, setDetailItem }) => {
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex items-center gap-2">
                         <Icon size={18} className={colors.icon} />
-                        <h3 className="text-amber-50 font-semibold">{category.label}</h3>
+                        <h3 className="text-amber-50 font-semibold">{t(category.labelKey)}</h3>
                       </div>
                       <span className={`text-xs px-2 py-0.5 rounded-full ${colors.badge}`}>
-                        {isComplete ? '✓ Complete' : `${checkedCount}/${items.length}`}
+                        {isComplete ? `✓ ${t('home.packingList.complete')}` : `${checkedCount}/${items.length}`}
                       </span>
                     </div>
                     <div className="space-y-2">
@@ -6697,7 +6696,7 @@ const HomePage = ({ setActiveTab, setDetailItem }) => {
                             </span>
                             {item.essential && !isChecked && (
                               <span className="text-[9px] px-1.5 py-0.5 bg-rose-500/20 text-rose-400 rounded-full">
-                                Essential
+                                {t('home.packingList.essential')}
                               </span>
                             )}
                           </button>
@@ -6776,14 +6775,14 @@ const GolfPage = ({ setDetailItem }) => {
         if (filterId === 'featured') return c.featured;
         return true;
       }).length;
-      showToast(`Showing ${filterCount} of ${GOLF_COURSES.length} courses`, 'info');
+      showToast(t('toast.filterApplied', { count: filterCount, total: GOLF_COURSES.length }), 'info');
     }
   };
 
   // Clear filters handler
   const handleClearFilters = () => {
     clearGolfFilter();
-    showToast('Filters cleared', 'info');
+    showToast(t('toast.filtersCleared'), 'info');
   };
 
   // Get alternative filter suggestions for empty state
@@ -6888,8 +6887,8 @@ const GolfPage = ({ setDetailItem }) => {
                 <DollarSign size={24} className="text-emerald-400" />
               </div>
               <div className="text-left">
-                <h2 className="text-emerald-400 font-bold text-lg">December Deals Strategy</h2>
-                <p className="text-emerald-300/70 text-sm">Save 30-60% on December rounds</p>
+                <h2 className="text-emerald-400 font-bold text-lg">{t('golf.deals.title')}</h2>
+                <p className="text-emerald-300/70 text-sm">{t('golf.deals.subtitle')}</p>
               </div>
             </div>
             <ChevronDown size={20} className={`text-emerald-400 transition-transform ${dealsExpanded ? 'rotate-180' : ''}`} />
@@ -6902,9 +6901,9 @@ const GolfPage = ({ setDetailItem }) => {
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-amber-50 font-semibold flex items-center gap-2">
                     <Star size={16} className="text-emerald-400" />
-                    Quick Value Picks
+                    {t('golf.deals.quickValuePicks')}
                   </h3>
-                  <span className="text-emerald-400 text-xs font-medium">{valueCourses.length} courses</span>
+                  <span className="text-emerald-400 text-xs font-medium">{valueCourses.length} {t('golf.subtitle')}</span>
                 </div>
                 <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
                   {valueCourses.map(vc => {
@@ -7202,7 +7201,7 @@ const GolfPage = ({ setDetailItem }) => {
               onClick={() => {
                 setShowFavoritesOnly(!showFavoritesOnly);
                 if (!showFavoritesOnly) {
-                  showToast(`Showing ${userGolfFavorites.length} favorited courses`, 'info');
+                  showToast(t('toast.showingFavorites', { count: userGolfFavorites.length }), 'info');
                 }
               }}
               className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all duration-200 ${
@@ -7212,17 +7211,17 @@ const GolfPage = ({ setDetailItem }) => {
               }`}
             >
               <Heart size={14} fill={showFavoritesOnly ? 'currentColor' : 'none'} />
-              My Favorites {userGolfFavorites.length > 0 && `(${userGolfFavorites.length})`}
+              {t('golf.filters.myFavorites')} {userGolfFavorites.length > 0 && `(${userGolfFavorites.length})`}
             </button>
 
             {[
-              { id: 'all', label: 'All Courses' },
-              { id: 'featured', label: 'Local Picks' },
-              { id: 'easy', label: 'Easy' },
-              { id: 'moderate', label: 'Moderate' },
-              { id: 'hard', label: 'Hard' },
-              { id: 'budget', label: 'Under $100' },
-              { id: 'windproof', label: 'Wind Protected' },
+              { id: 'all', labelKey: 'golf.filters.all' },
+              { id: 'featured', labelKey: 'golf.filters.featured' },
+              { id: 'easy', labelKey: 'golf.filters.easy' },
+              { id: 'moderate', labelKey: 'golf.filters.moderate' },
+              { id: 'hard', labelKey: 'golf.filters.hard' },
+              { id: 'budget', labelKey: 'golf.filters.budget' },
+              { id: 'windproof', labelKey: 'golf.filters.windProtected' },
             ].map(f => (
               <button
                 key={f.id}
@@ -7236,7 +7235,7 @@ const GolfPage = ({ setDetailItem }) => {
                 {filter === f.id && f.id !== 'all' && (
                   <Check size={14} className="text-teal-400" />
                 )}
-                {f.label}
+                {t(f.labelKey)}
               </button>
             ))}
           </div>
@@ -7245,13 +7244,13 @@ const GolfPage = ({ setDetailItem }) => {
           {hasActiveGolfFilter && (
             <div className="flex items-center justify-between py-2 px-1">
               <span className="text-amber-400 text-sm font-medium">
-                Showing {golfFilteredCount} of {GOLF_COURSES.length} courses
+                {t('golf.showing', { count: golfFilteredCount, total: GOLF_COURSES.length })}
               </span>
               <button
                 onClick={handleClearFilters}
                 className="flex items-center gap-1 text-rose-400 hover:text-rose-300 text-sm font-medium transition-colors"
               >
-                Clear Filters
+                {t('golf.clearFilters')}
                 <X size={14} />
               </button>
             </div>
@@ -7260,12 +7259,12 @@ const GolfPage = ({ setDetailItem }) => {
 
         {/* Pro Tips */}
         <div className="bg-gradient-to-r from-teal-900/30 to-emerald-900/20 rounded-2xl p-4 border border-teal-700/30">
-          <h3 className="text-teal-400 text-xs font-semibold uppercase tracking-wider mb-2">December Pro Tips</h3>
+          <h3 className="text-teal-400 text-xs font-semibold uppercase tracking-wider mb-2">{t('golf.proTips.title')}</h3>
           <ul className="space-y-1 text-stone-300 text-sm">
-            <li>• Winds average 5-15 mph from NW, peak post-2 PM</li>
-            <li>• Ryegrass overseed completes early Dec — lush greens by mid-month</li>
-            <li>• Dynamic pricing +20% during Dec 20-31 holiday week</li>
-            <li>• Book via resort concierge for 10% "local rates"</li>
+            <li>• {t('golf.proTips.tip1')}</li>
+            <li>• {t('golf.proTips.tip2')}</li>
+            <li>• {t('golf.proTips.tip3')}</li>
+            <li>• {t('golf.proTips.tip4')}</li>
           </ul>
         </div>
 
@@ -7276,15 +7275,15 @@ const GolfPage = ({ setDetailItem }) => {
               <div className="w-12 h-12 bg-rose-500/20 rounded-full flex items-center justify-center mx-auto mb-3">
                 <Heart size={24} className="text-rose-400" />
               </div>
-              <h3 className="text-amber-50 font-bold text-lg mb-2">No favorites yet</h3>
+              <h3 className="text-amber-50 font-bold text-lg mb-2">{t('favorites.noFavorites.title')}</h3>
               <p className="text-stone-400 text-sm mb-4">
-                Tap the <Heart size={14} className="inline text-rose-400" /> on courses you like to see them here
+                {t('favorites.noFavorites.subtitle')}
               </p>
               <button
                 onClick={() => setShowFavoritesOnly(false)}
                 className="w-full py-2.5 bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 rounded-xl text-rose-400 font-medium text-sm transition-colors"
               >
-                Browse All Courses
+                {t('golf.filters.all')}
               </button>
             </div>
           ) : (
@@ -7292,14 +7291,14 @@ const GolfPage = ({ setDetailItem }) => {
               <div className="w-12 h-12 bg-rose-500/20 rounded-full flex items-center justify-center mx-auto mb-3">
                 <Search size={24} className="text-rose-400" />
               </div>
-              <h3 className="text-amber-50 font-bold text-lg mb-2">No courses match your filters</h3>
-              <p className="text-stone-400 text-sm mb-4">Try adjusting your filters or browse alternatives:</p>
+              <h3 className="text-amber-50 font-bold text-lg mb-2">{t('golf.emptyState.title')}</h3>
+              <p className="text-stone-400 text-sm mb-4">{t('golf.emptyState.subtitle')}</p>
               <div className="flex flex-col gap-2">
                 <button
                   onClick={handleClearFilters}
                   className="w-full py-2.5 bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 rounded-xl text-rose-400 font-medium text-sm transition-colors"
                 >
-                  Clear Filters
+                  {t('golf.clearFilters')}
                 </button>
                 {getAlternativeFilters().map(alt => (
                   <button
@@ -7398,13 +7397,13 @@ const PickleballPage = () => {
   };
 
   const filters = [
-    { id: 'all', label: 'All Venues' },
-    { id: 'featured', label: '⭐ Featured' },
-    { id: 'free', label: '💰 Free Courts' },
-    { id: 'indoor', label: '🏠 Indoor' },
-    { id: 'resort', label: '🏨 Resort' },
-    { id: 'beginner', label: '👋 Beginner' },
-    { id: 'advanced', label: '🎯 Advanced' },
+    { id: 'all', labelKey: 'pickleball.filters.all' },
+    { id: 'featured', labelKey: 'pickleball.filters.featured' },
+    { id: 'free', labelKey: 'pickleball.filters.free' },
+    { id: 'indoor', labelKey: 'pickleball.filters.indoor' },
+    { id: 'resort', labelKey: 'pickleball.filters.resort' },
+    { id: 'beginner', labelKey: 'pickleball.filters.beginner' },
+    { id: 'advanced', labelKey: 'pickleball.filters.advanced' },
   ];
 
   const filteredVenues = PICKLEBALL_VENUES.filter(venue => {
@@ -7471,7 +7470,7 @@ const PickleballPage = () => {
             onClick={() => {
               setShowFavoritesOnly(!showFavoritesOnly);
               if (!showFavoritesOnly) {
-                showToast(`Showing ${userPickleballFavorites.length} favorited venues`, 'info');
+                showToast(t('toast.showingFavorites', { count: userPickleballFavorites.length }), 'info');
               }
             }}
             className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all duration-200 ${
@@ -7481,7 +7480,7 @@ const PickleballPage = () => {
             }`}
           >
             <Heart size={14} fill={showFavoritesOnly ? 'currentColor' : 'none'} />
-            My Favorites {userPickleballFavorites.length > 0 && `(${userPickleballFavorites.length})`}
+            {t('pickleball.filters.myFavorites')} {userPickleballFavorites.length > 0 && `(${userPickleballFavorites.length})`}
           </button>
 
           {filters.map(filter => (
@@ -7494,13 +7493,13 @@ const PickleballPage = () => {
                   : 'bg-stone-800/50 text-stone-400 border border-stone-700/50'
               }`}
             >
-              {filter.label}
+              {t(filter.labelKey)}
             </button>
           ))}
         </div>
 
         {/* Venue Count */}
-        <p className="text-stone-500 text-xs">{filteredVenues.length} venues found</p>
+        <p className="text-stone-500 text-xs">{filteredVenues.length} {t('pickleball.venuesFound')}</p>
 
         {/* Venue Cards */}
         <div className="space-y-4">
@@ -7704,7 +7703,7 @@ const FoodPage = () => {
             onClick={() => {
               setShowFavoritesOnly(!showFavoritesOnly);
               if (!showFavoritesOnly) {
-                showToast(`Showing ${userRestaurantFavorites.length} favorited restaurants`, 'info');
+                showToast(t('toast.showingFavorites', { count: userRestaurantFavorites.length }), 'info');
               }
             }}
             className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all duration-200 ${
@@ -7714,15 +7713,15 @@ const FoodPage = () => {
             }`}
           >
             <Heart size={14} fill={showFavoritesOnly ? 'currentColor' : 'none'} />
-            My Favorites {userRestaurantFavorites.length > 0 && `(${userRestaurantFavorites.length})`}
+            {t('food.filters.myFavorites')} {userRestaurantFavorites.length > 0 && `(${userRestaurantFavorites.length})`}
           </button>
 
           {[
-            { id: 'breakfast', icon: Coffee, label: 'Breakfast' },
-            { id: 'lunch', icon: Sun, label: 'Lunch' },
-            { id: 'dinner', icon: Moon, label: 'Dinner' },
-            { id: 'latenight', icon: Sparkles, label: 'Late Night' },
-          ].map(({ id, icon: Icon, label }) => (
+            { id: 'breakfast', icon: Coffee, labelKey: 'food.tabs.breakfast' },
+            { id: 'lunch', icon: Sun, labelKey: 'food.tabs.lunch' },
+            { id: 'dinner', icon: Moon, labelKey: 'food.tabs.dinner' },
+            { id: 'latenight', icon: Sparkles, labelKey: 'food.tabs.latenight' },
+          ].map(({ id, icon: Icon, labelKey }) => (
             <button
               key={id}
               onClick={() => setActiveTab(id)}
@@ -7733,7 +7732,7 @@ const FoodPage = () => {
               }`}
             >
               <Icon size={16} />
-              {label}
+              {t(labelKey)}
             </button>
           ))}
         </div>
@@ -8131,9 +8130,9 @@ const ExplorePage = () => {
         {/* Sub-tabs */}
         <div className="flex gap-2 bg-stone-900/50 rounded-2xl p-1">
           {[
-            { id: 'hiking', label: 'Hiking', icon: Mountain },
-            { id: 'activities', label: 'Activities', icon: Compass },
-            { id: 'daytrips', label: 'Day Trips', icon: Car },
+            { id: 'hiking', labelKey: 'explore.tabs.hiking', icon: Mountain },
+            { id: 'activities', labelKey: 'explore.tabs.activities', icon: Compass },
+            { id: 'daytrips', labelKey: 'explore.tabs.daytrips', icon: Car },
           ].map(tab => {
             const Icon = tab.icon;
             return (
@@ -8147,7 +8146,7 @@ const ExplorePage = () => {
                 }`}
               >
                 <Icon size={16} />
-                {tab.label}
+                {t(tab.labelKey)}
               </button>
             );
           })}
@@ -8163,7 +8162,7 @@ const ExplorePage = () => {
                 onClick={() => {
                   setShowFavoritesOnly(!showFavoritesOnly);
                   if (!showFavoritesOnly) {
-                    showToast(`Showing ${userHikingFavorites.length} favorited trails`, 'info');
+                    showToast(t('explore.toast.showingFavoritedTrails', { count: userHikingFavorites.length }), 'info');
                   }
                 }}
                 className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all duration-200 ${
@@ -8173,18 +8172,18 @@ const ExplorePage = () => {
                 }`}
               >
                 <Heart size={14} fill={showFavoritesOnly ? 'currentColor' : 'none'} />
-                My Favorites {userHikingFavorites.length > 0 && `(${userHikingFavorites.length})`}
+                {t('explore.hiking.filters.myFavorites')} {userHikingFavorites.length > 0 && `(${userHikingFavorites.length})`}
               </button>
 
               {[
-                { id: 'all', label: 'All Trails' },
-                { id: 'featured', label: 'Top Picks' },
-                { id: 'easy', label: 'Easy' },
-                { id: 'moderate', label: 'Moderate' },
-                { id: 'hard', label: 'Hard' },
-                { id: 'free', label: 'Free' },
-                { id: 'waterfall', label: 'Waterfall' },
-                { id: 'dogs', label: 'Dog Friendly' },
+                { id: 'all', labelKey: 'explore.hiking.filters.all' },
+                { id: 'featured', labelKey: 'explore.hiking.filters.featured' },
+                { id: 'easy', labelKey: 'explore.hiking.filters.easy' },
+                { id: 'moderate', labelKey: 'explore.hiking.filters.moderate' },
+                { id: 'hard', labelKey: 'explore.hiking.filters.hard' },
+                { id: 'free', labelKey: 'explore.hiking.filters.free' },
+                { id: 'waterfall', labelKey: 'explore.hiking.filters.waterfall' },
+                { id: 'dogs', labelKey: 'explore.hiking.filters.dogs' },
               ].map(f => (
                 <button
                   key={f.id}
@@ -8195,7 +8194,7 @@ const ExplorePage = () => {
                       : 'bg-stone-800/50 text-stone-400 border border-stone-700/50'
                   }`}
                 >
-                  {f.label}
+                  {t(f.labelKey)}
                 </button>
               ))}
             </div>
@@ -8204,13 +8203,13 @@ const ExplorePage = () => {
             <div className="bg-gradient-to-r from-orange-900/30 to-amber-900/20 rounded-2xl p-4 border border-orange-700/30">
               <div className="flex items-center gap-2 mb-2">
                 <Sun size={16} className="text-orange-400" />
-                <h3 className="text-orange-400 text-xs font-semibold uppercase tracking-wider">December Hiking Tips</h3>
+                <h3 className="text-orange-400 text-xs font-semibold uppercase tracking-wider">{t('explore.hiking.tips.title')}</h3>
               </div>
               <ul className="space-y-1 text-stone-300 text-sm">
-                <li>• Peak season: 60-75°F temps, rare rain</li>
-                <li>• Start by 8 AM to finish before afternoon winds</li>
-                <li>• Waterfalls flowing from winter rains</li>
-                <li>• Carry 1L water minimum, sun protection essential</li>
+                <li>• {t('explore.hiking.tips.tip1')}</li>
+                <li>• {t('explore.hiking.tips.tip2')}</li>
+                <li>• {t('explore.hiking.tips.tip3')}</li>
+                <li>• {t('explore.hiking.tips.tip4')}</li>
               </ul>
             </div>
 
@@ -8234,12 +8233,12 @@ const ExplorePage = () => {
                     <div className="absolute top-3 left-3 flex gap-2 flex-wrap">
                       {trail.featured && (
                         <span className="px-2 py-0.5 bg-gradient-to-r from-orange-500 to-amber-500 rounded-full text-[9px] font-bold text-white uppercase">
-                          Top Trail
+                          {t('explore.hiking.badges.topTrail')}
                         </span>
                       )}
                       {trail.hasWaterfall && (
                         <span className="px-2 py-0.5 bg-gradient-to-r from-sky-500 to-cyan-500 rounded-full text-[9px] font-bold text-white uppercase flex items-center gap-1">
-                          <Droplets size={10} /> Waterfall
+                          <Droplets size={10} /> {t('explore.hiking.badges.waterfall')}
                         </span>
                       )}
                     </div>
@@ -8273,11 +8272,11 @@ const ExplorePage = () => {
                     <div className="flex gap-2 flex-wrap mb-3">
                       {trail.dogFriendly && (
                         <span className="text-[10px] px-2 py-0.5 bg-violet-500/20 text-violet-400 border border-violet-500/30 rounded-full">
-                          Dog Friendly
+                          {t('explore.hiking.badges.dogFriendly')}
                         </span>
                       )}
                       <span className="text-[10px] px-2 py-0.5 bg-stone-800 text-stone-400 rounded-full">
-                        {trail.shadeCoverage} Shade
+                        {trail.shadeCoverage} {t('explore.hiking.card.shade')}
                       </span>
                       <span className="text-[10px] px-2 py-0.5 bg-stone-800 text-stone-400 rounded-full">
                         {trail.priceDetail?.split(',')[0] || trail.fee}
@@ -8286,7 +8285,7 @@ const ExplorePage = () => {
 
                     {/* Footer */}
                     <div className="flex items-center justify-between pt-3 border-t border-stone-800/50">
-                      <span className="text-stone-500 text-xs group-hover:text-orange-400 transition-colors">View Details</span>
+                      <span className="text-stone-500 text-xs group-hover:text-orange-400 transition-colors">{t('common.viewDetails')}</span>
                       <ChevronRight size={16} className="text-stone-600 group-hover:text-orange-400 group-hover:translate-x-1 transition-all" />
                     </div>
                   </div>
@@ -8301,8 +8300,8 @@ const ExplorePage = () => {
                   <Backpack size={24} className="text-orange-400" />
                 </div>
                 <div>
-                  <h3 className="text-amber-50 font-bold">December Hiking Starter Pack</h3>
-                  <p className="text-orange-400/80 text-sm">Perfect first-timer combo</p>
+                  <h3 className="text-amber-50 font-bold">{t('explore.hiking.starterPack.title')}</h3>
+                  <p className="text-orange-400/80 text-sm">{t('explore.hiking.starterPack.subtitle')}</p>
                 </div>
               </div>
 
@@ -8312,8 +8311,8 @@ const ExplorePage = () => {
                     <span className="text-orange-400 text-xs font-bold">1</span>
                   </div>
                   <div>
-                    <p className="text-amber-50 font-medium">Morning: Andreas Canyon</p>
-                    <p className="text-stone-400 text-sm">Easy 1-mile palm oasis loop</p>
+                    <p className="text-amber-50 font-medium">{t('explore.hiking.starterPack.step1Title')}</p>
+                    <p className="text-stone-400 text-sm">{t('explore.hiking.starterPack.step1Desc')}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
@@ -8321,8 +8320,8 @@ const ExplorePage = () => {
                     <span className="text-orange-400 text-xs font-bold">2</span>
                   </div>
                   <div>
-                    <p className="text-amber-50 font-medium">Afternoon: Tahquitz Canyon</p>
-                    <p className="text-stone-400 text-sm">Waterfall hike with ranger tours</p>
+                    <p className="text-amber-50 font-medium">{t('explore.hiking.starterPack.step2Title')}</p>
+                    <p className="text-stone-400 text-sm">{t('explore.hiking.starterPack.step2Desc')}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
@@ -8330,15 +8329,15 @@ const ExplorePage = () => {
                     <span className="text-orange-400 text-xs font-bold">3</span>
                   </div>
                   <div>
-                    <p className="text-amber-50 font-medium">Sunset: Bump & Grind</p>
-                    <p className="text-stone-400 text-sm">Desert views, free parking</p>
+                    <p className="text-amber-50 font-medium">{t('explore.hiking.starterPack.step3Title')}</p>
+                    <p className="text-stone-400 text-sm">{t('explore.hiking.starterPack.step3Desc')}</p>
                   </div>
                 </div>
               </div>
 
               <div className="bg-stone-900/50 rounded-xl p-3">
                 <p className="text-stone-400 text-xs">
-                  <span className="text-orange-400 font-semibold">Pro tip:</span> Indian Canyons day pass ($9) covers Andreas + Murray + Palm Canyon trails
+                  <span className="text-orange-400 font-semibold">{t('explore.hiking.starterPack.proTip')}</span> {t('explore.hiking.starterPack.proTipText')}
                 </p>
               </div>
             </div>
@@ -8355,7 +8354,7 @@ const ExplorePage = () => {
                 onClick={() => {
                   setShowFavoritesOnly(!showFavoritesOnly);
                   if (!showFavoritesOnly) {
-                    showToast(`Showing ${userActivityFavorites.length} favorited activities`, 'info');
+                    showToast(t('explore.toast.showingFavoritedActivities', { count: userActivityFavorites.length }), 'info');
                   }
                 }}
                 className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all duration-200 ${
@@ -8365,18 +8364,18 @@ const ExplorePage = () => {
                 }`}
               >
                 <Heart size={14} fill={showFavoritesOnly ? 'currentColor' : 'none'} />
-                My Favorites {userActivityFavorites.length > 0 && `(${userActivityFavorites.length})`}
+                {t('explore.activities.filters.myFavorites')} {userActivityFavorites.length > 0 && `(${userActivityFavorites.length})`}
               </button>
 
               {[
-                { id: 'all', label: 'All' },
-                { id: 'featured', label: 'Must Do' },
-                { id: 'adventure', label: 'Adventure' },
-                { id: 'wellness', label: 'Wellness' },
-                { id: 'culture', label: 'Culture' },
-                { id: 'entertainment', label: 'Entertainment' },
-                { id: 'family', label: 'Family 8+' },
-                { id: 'free', label: 'Free' },
+                { id: 'all', labelKey: 'explore.activities.filters.all' },
+                { id: 'featured', labelKey: 'explore.activities.filters.featured' },
+                { id: 'adventure', labelKey: 'explore.activities.filters.adventure' },
+                { id: 'wellness', labelKey: 'explore.activities.filters.wellness' },
+                { id: 'culture', labelKey: 'explore.activities.filters.culture' },
+                { id: 'entertainment', labelKey: 'explore.activities.filters.entertainment' },
+                { id: 'family', labelKey: 'explore.activities.filters.family' },
+                { id: 'free', labelKey: 'explore.activities.filters.free' },
               ].map(f => (
                 <button
                   key={f.id}
@@ -8387,7 +8386,7 @@ const ExplorePage = () => {
                       : 'bg-stone-800/50 text-stone-400 border border-stone-700/50'
                   }`}
                 >
-                  {f.label}
+                  {t(f.labelKey)}
                 </button>
               ))}
             </div>
@@ -8412,12 +8411,12 @@ const ExplorePage = () => {
                     <div className="absolute top-3 left-3 flex gap-2 flex-wrap">
                       {activity.featured && (
                         <span className="px-2 py-0.5 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full text-[9px] font-bold text-white uppercase">
-                          Must Do
+                          {t('explore.activities.badges.mustDo')}
                         </span>
                       )}
                       {activity.bookingRequired && (
                         <span className="px-2 py-0.5 bg-rose-500/80 rounded-full text-[9px] font-bold text-white uppercase">
-                          Book Ahead
+                          {t('explore.activities.badges.bookAhead')}
                         </span>
                       )}
                     </div>
@@ -8444,7 +8443,7 @@ const ExplorePage = () => {
                       <span className="text-amber-400 font-semibold">{activity.price}</span>
                       <span className="text-stone-500">•</span>
                       <span className={`font-semibold ${activity.familyFriendly >= 8 ? 'text-emerald-400' : activity.familyFriendly >= 5 ? 'text-amber-400' : 'text-rose-400'}`}>
-                        Family: {activity.familyFriendly}/10
+                        {t('explore.activities.familyScore')}: {activity.familyFriendly}/10
                       </span>
                     </div>
 
@@ -8453,7 +8452,7 @@ const ExplorePage = () => {
 
                     {/* Footer */}
                     <div className="flex items-center justify-between pt-3 border-t border-stone-800/50">
-                      <span className="text-stone-500 text-xs group-hover:text-purple-400 transition-colors">View Details</span>
+                      <span className="text-stone-500 text-xs group-hover:text-purple-400 transition-colors">{t('common.viewDetails')}</span>
                       <ChevronRight size={16} className="text-stone-600 group-hover:text-purple-400 group-hover:translate-x-1 transition-all" />
                     </div>
                   </div>
@@ -8473,7 +8472,7 @@ const ExplorePage = () => {
                 onClick={() => {
                   setShowFavoritesOnly(!showFavoritesOnly);
                   if (!showFavoritesOnly) {
-                    showToast(`Showing ${userDayTripFavorites.length} favorited day trips`, 'info');
+                    showToast(t('explore.toast.showingFavoritedDayTrips', { count: userDayTripFavorites.length }), 'info');
                   }
                 }}
                 className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all duration-200 ${
@@ -8483,18 +8482,18 @@ const ExplorePage = () => {
                 }`}
               >
                 <Heart size={14} fill={showFavoritesOnly ? 'currentColor' : 'none'} />
-                My Favorites {userDayTripFavorites.length > 0 && `(${userDayTripFavorites.length})`}
+                {t('explore.daytrips.filters.myFavorites')} {userDayTripFavorites.length > 0 && `(${userDayTripFavorites.length})`}
               </button>
 
               {[
-                { id: 'all', label: 'All Trips' },
-                { id: 'featured', label: 'Top Picks' },
-                { id: 'quick', label: 'Under 1hr' },
-                { id: 'nature', label: 'Parks' },
-                { id: 'mountain', label: 'Mountains' },
-                { id: 'quirky', label: 'Quirky' },
-                { id: 'family', label: 'Family 8+' },
-                { id: 'free', label: 'Free' },
+                { id: 'all', labelKey: 'explore.daytrips.filters.all' },
+                { id: 'featured', labelKey: 'explore.daytrips.filters.featured' },
+                { id: 'quick', labelKey: 'explore.daytrips.filters.quick' },
+                { id: 'nature', labelKey: 'explore.daytrips.filters.nature' },
+                { id: 'mountain', labelKey: 'explore.daytrips.filters.mountain' },
+                { id: 'quirky', labelKey: 'explore.daytrips.filters.quirky' },
+                { id: 'family', labelKey: 'explore.daytrips.filters.family' },
+                { id: 'free', labelKey: 'explore.daytrips.filters.free' },
               ].map(f => (
                 <button
                   key={f.id}
@@ -8505,7 +8504,7 @@ const ExplorePage = () => {
                       : 'bg-stone-800/50 text-stone-400 border border-stone-700/50'
                   }`}
                 >
-                  {f.label}
+                  {t(f.labelKey)}
                 </button>
               ))}
             </div>
@@ -8514,13 +8513,13 @@ const ExplorePage = () => {
             <div className="bg-gradient-to-r from-cyan-900/30 to-teal-900/20 rounded-2xl p-4 border border-cyan-700/30">
               <div className="flex items-center gap-2 mb-2">
                 <Car size={16} className="text-cyan-400" />
-                <h3 className="text-cyan-400 text-xs font-semibold uppercase tracking-wider">December Day Trip Tips</h3>
+                <h3 className="text-cyan-400 text-xs font-semibold uppercase tracking-wider">{t('explore.daytrips.tips.title')}</h3>
               </div>
               <ul className="space-y-1 text-stone-300 text-sm">
-                <li>• Joshua Tree & Anza-Borrego are at peak conditions</li>
-                <li>• Mountain destinations may require chains</li>
-                <li>• Book Integratron sound baths 2+ weeks ahead</li>
-                <li>• Fill up on gas before leaving the valley</li>
+                <li>• {t('explore.daytrips.tips.tip1')}</li>
+                <li>• {t('explore.daytrips.tips.tip2')}</li>
+                <li>• {t('explore.daytrips.tips.tip3')}</li>
+                <li>• {t('explore.daytrips.tips.tip4')}</li>
               </ul>
             </div>
 
@@ -8544,12 +8543,12 @@ const ExplorePage = () => {
                     <div className="absolute top-3 left-3 flex gap-2 flex-wrap">
                       {trip.featured && (
                         <span className="px-2 py-0.5 bg-gradient-to-r from-cyan-500 to-teal-500 rounded-full text-[9px] font-bold text-white uppercase">
-                          Top Pick
+                          {t('explore.daytrips.badges.topPick')}
                         </span>
                       )}
                       {trip.price === 'Free' && (
                         <span className="px-2 py-0.5 bg-gradient-to-r from-emerald-500 to-green-500 rounded-full text-[9px] font-bold text-white uppercase">
-                          Free
+                          {t('explore.daytrips.badges.free')}
                         </span>
                       )}
                     </div>
@@ -8579,7 +8578,7 @@ const ExplorePage = () => {
                       <span className="text-stone-400">{trip.distance}</span>
                       <span className="text-stone-500">•</span>
                       <span className={`font-semibold ${trip.familyFriendly >= 8 ? 'text-emerald-400' : trip.familyFriendly >= 5 ? 'text-amber-400' : 'text-rose-400'}`}>
-                        Family: {trip.familyFriendly}/10
+                        {t('explore.daytrips.familyScore')}: {trip.familyFriendly}/10
                       </span>
                     </div>
 
@@ -8592,14 +8591,14 @@ const ExplorePage = () => {
                       ))}
                       {trip.bestFor.length > 3 && (
                         <span className="text-[10px] px-2 py-0.5 bg-stone-800 text-stone-500 rounded-full">
-                          +{trip.bestFor.length - 3} more
+                          +{trip.bestFor.length - 3} {t('explore.daytrips.moreTag')}
                         </span>
                       )}
                     </div>
 
                     {/* Footer */}
                     <div className="flex items-center justify-between pt-3 border-t border-stone-800/50">
-                      <span className="text-stone-500 text-xs group-hover:text-cyan-400 transition-colors">View Details</span>
+                      <span className="text-stone-500 text-xs group-hover:text-cyan-400 transition-colors">{t('common.viewDetails')}</span>
                       <ChevronRight size={16} className="text-stone-600 group-hover:text-cyan-400 group-hover:translate-x-1 transition-all" />
                     </div>
                   </div>
@@ -8614,44 +8613,44 @@ const ExplorePage = () => {
                   <Map size={24} className="text-cyan-400" />
                 </div>
                 <div>
-                  <h3 className="text-amber-50 font-bold">Ultimate December Day Trip</h3>
-                  <p className="text-cyan-400/80 text-sm">Our recommended combo</p>
+                  <h3 className="text-amber-50 font-bold">{t('explore.daytrips.itinerary.title')}</h3>
+                  <p className="text-cyan-400/80 text-sm">{t('explore.daytrips.itinerary.subtitle')}</p>
                 </div>
               </div>
 
               <div className="space-y-3 mb-4">
                 <div className="flex items-start gap-3">
                   <div className="w-6 h-6 rounded-full bg-cyan-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-cyan-400 text-xs font-bold">AM</span>
+                    <span className="text-cyan-400 text-xs font-bold">{t('explore.daytrips.itinerary.amLabel')}</span>
                   </div>
                   <div>
-                    <p className="text-amber-50 font-medium">Joshua Tree National Park</p>
-                    <p className="text-stone-400 text-sm">Hidden Valley + Skull Rock (arrive by 8 AM)</p>
+                    <p className="text-amber-50 font-medium">{t('explore.daytrips.itinerary.step1Title')}</p>
+                    <p className="text-stone-400 text-sm">{t('explore.daytrips.itinerary.step1Desc')}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
                   <div className="w-6 h-6 rounded-full bg-cyan-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-cyan-400 text-xs font-bold">PM</span>
+                    <span className="text-cyan-400 text-xs font-bold">{t('explore.daytrips.itinerary.pmLabel')}</span>
                   </div>
                   <div>
-                    <p className="text-amber-50 font-medium">Pappy & Harriet's</p>
-                    <p className="text-stone-400 text-sm">BBQ lunch in historic Pioneertown</p>
+                    <p className="text-amber-50 font-medium">{t('explore.daytrips.itinerary.step2Title')}</p>
+                    <p className="text-stone-400 text-sm">{t('explore.daytrips.itinerary.step2Desc')}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
                   <div className="w-6 h-6 rounded-full bg-cyan-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-cyan-400 text-xs font-bold">EVE</span>
+                    <span className="text-cyan-400 text-xs font-bold">{t('explore.daytrips.itinerary.evLabel')}</span>
                   </div>
                   <div>
-                    <p className="text-amber-50 font-medium">Cholla Cactus Garden</p>
-                    <p className="text-stone-400 text-sm">Sunset at Joshua Tree's most magical spot</p>
+                    <p className="text-amber-50 font-medium">{t('explore.daytrips.itinerary.step3Title')}</p>
+                    <p className="text-stone-400 text-sm">{t('explore.daytrips.itinerary.step3Desc')}</p>
                   </div>
                 </div>
               </div>
 
               <div className="bg-stone-900/50 rounded-xl p-3">
                 <p className="text-stone-400 text-xs">
-                  <span className="text-cyan-400 font-semibold">Total drive:</span> ~2.5 hours + stops. Pack lunch if eating at JTree, or time your Pappy's visit for 2 PM.
+                  <span className="text-cyan-400 font-semibold">{t('explore.daytrips.itinerary.proTip')}</span> {t('explore.daytrips.itinerary.proTipText')}
                 </p>
               </div>
             </div>
@@ -8706,6 +8705,7 @@ const ColorPicker = ({ selectedColor, onColorSelect, colors = USER_COLORS }) => 
 // ==================== ADD USER MODAL ====================
 
 const AddUserModal = ({ isOpen, onClose, onAdd }) => {
+  const { t } = useLanguage();
   const [name, setName] = useState('');
   const [color, setColor] = useState(USER_COLORS[0].hex);
   const { isNameDuplicate, userColors } = useUsers();
@@ -8729,7 +8729,7 @@ const AddUserModal = ({ isOpen, onClose, onAdd }) => {
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div className="bg-stone-900 rounded-3xl max-w-sm w-full p-6 border border-stone-800">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-white">Add Family Member</h2>
+          <h2 className="text-xl font-bold text-white">{t('profile.familyMembers.addMember')}</h2>
           <button onClick={onClose} className="p-2 hover:bg-stone-800 rounded-xl">
             <X size={20} className="text-stone-400" />
           </button>
@@ -8737,25 +8737,25 @@ const AddUserModal = ({ isOpen, onClose, onAdd }) => {
 
         <div className="space-y-6">
           <div>
-            <label className="block text-sm font-medium text-stone-300 mb-2">Name</label>
+            <label className="block text-sm font-medium text-stone-300 mb-2">{t('common.name')}</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Enter name..."
+              placeholder={t('onboarding.step1.namePlaceholder')}
               className="w-full bg-stone-800 border border-stone-700 rounded-xl px-4 py-3 text-white placeholder-stone-500 focus:outline-none focus:border-amber-500"
               autoFocus
             />
             {showDuplicateWarning && (
               <p className="mt-2 text-amber-400 text-sm flex items-center gap-1">
                 <AlertTriangle size={14} />
-                Another family member has this name
+                {t('profile.validation.duplicateName')}
               </p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-stone-300 mb-3">Choose Color</label>
+            <label className="block text-sm font-medium text-stone-300 mb-3">{t('profile.familyMembers.chooseColor')}</label>
             <ColorPicker selectedColor={color} onColorSelect={setColor} colors={userColors} />
           </div>
 
@@ -8768,7 +8768,7 @@ const AddUserModal = ({ isOpen, onClose, onAdd }) => {
                 : 'bg-stone-800 text-stone-500 cursor-not-allowed'
             }`}
           >
-            Add Member
+            {t('common.add')}
           </button>
         </div>
       </div>
@@ -8779,6 +8779,7 @@ const AddUserModal = ({ isOpen, onClose, onAdd }) => {
 // ==================== EDIT USER MODAL ====================
 
 const EditUserModal = ({ user, isOpen, onClose, onSave }) => {
+  const { t } = useLanguage();
   const [name, setName] = useState(user?.name || '');
   const [color, setColor] = useState(user?.color || USER_COLORS[0].hex);
   const { isNameDuplicate, userColors } = useUsers();
@@ -8807,7 +8808,7 @@ const EditUserModal = ({ user, isOpen, onClose, onSave }) => {
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div className="bg-stone-900 rounded-3xl max-w-sm w-full p-6 border border-stone-800">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-white">Edit Member</h2>
+          <h2 className="text-xl font-bold text-white">{t('profile.familyMembers.editMember')}</h2>
           <button onClick={onClose} className="p-2 hover:bg-stone-800 rounded-xl">
             <X size={20} className="text-stone-400" />
           </button>
@@ -8815,7 +8816,7 @@ const EditUserModal = ({ user, isOpen, onClose, onSave }) => {
 
         <div className="space-y-6">
           <div>
-            <label className="block text-sm font-medium text-stone-300 mb-2">Name</label>
+            <label className="block text-sm font-medium text-stone-300 mb-2">{t('common.name')}</label>
             <input
               type="text"
               value={name}
@@ -8825,13 +8826,13 @@ const EditUserModal = ({ user, isOpen, onClose, onSave }) => {
             {showDuplicateWarning && (
               <p className="mt-2 text-amber-400 text-sm flex items-center gap-1">
                 <AlertTriangle size={14} />
-                Another family member has this name
+                {t('profile.validation.duplicateName')}
               </p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-stone-300 mb-3">Choose Color</label>
+            <label className="block text-sm font-medium text-stone-300 mb-3">{t('profile.familyMembers.chooseColor')}</label>
             <ColorPicker selectedColor={color} onColorSelect={setColor} colors={userColors} />
           </div>
 
@@ -8844,7 +8845,7 @@ const EditUserModal = ({ user, isOpen, onClose, onSave }) => {
                 : 'bg-stone-800 text-stone-500 cursor-not-allowed'
             }`}
           >
-            Save Changes
+            {t('common.save')}
           </button>
         </div>
       </div>
@@ -8855,6 +8856,7 @@ const EditUserModal = ({ user, isOpen, onClose, onSave }) => {
 // ==================== DELETE CONFIRMATION MODAL ====================
 
 const DeleteConfirmModal = ({ user, isOpen, onClose, onConfirm, isLastUser }) => {
+  const { t } = useLanguage();
   if (!isOpen || !user) return null;
 
   return (
@@ -8864,14 +8866,14 @@ const DeleteConfirmModal = ({ user, isOpen, onClose, onConfirm, isLastUser }) =>
           <div className="w-16 h-16 rounded-full bg-rose-500/20 flex items-center justify-center mx-auto mb-4">
             <Trash2 size={28} className="text-rose-400" />
           </div>
-          <h2 className="text-xl font-bold text-white mb-2">Remove {user.name}?</h2>
+          <h2 className="text-xl font-bold text-white mb-2">{t('confirm.removeMember')}</h2>
           {isLastUser ? (
             <p className="text-rose-400 text-sm">
-              At least 1 family member is required. You cannot remove the last member.
+              {t('profile.validation.lastMember')}. {t('profile.validation.cantRemoveLast')}
             </p>
           ) : (
             <p className="text-stone-400 text-sm">
-              This will remove {user.name} from the trip and delete their favorites.
+              {t('confirm.removeMemberWarning')}
             </p>
           )}
         </div>
@@ -8881,7 +8883,7 @@ const DeleteConfirmModal = ({ user, isOpen, onClose, onConfirm, isLastUser }) =>
             onClick={onClose}
             className="flex-1 py-3 rounded-xl font-semibold bg-stone-800 text-stone-300 hover:bg-stone-700 transition-colors"
           >
-            Cancel
+            {t('common.cancel')}
           </button>
           {!isLastUser && (
             <button
@@ -8891,7 +8893,7 @@ const DeleteConfirmModal = ({ user, isOpen, onClose, onConfirm, isLastUser }) =>
               }}
               className="flex-1 py-3 rounded-xl font-semibold bg-rose-500 text-white hover:bg-rose-600 transition-colors"
             >
-              Remove
+              {t('common.remove')}
             </button>
           )}
         </div>
@@ -8903,6 +8905,7 @@ const DeleteConfirmModal = ({ user, isOpen, onClose, onConfirm, isLastUser }) =>
 // ==================== EDIT DATES MODAL ====================
 
 const EditDatesModal = ({ isOpen, onClose, tripDates, onSave }) => {
+  const { t } = useLanguage();
   const [startDate, setStartDate] = useState(tripDates?.start || '2025-12-27');
   const [endDate, setEndDate] = useState(tripDates?.end || '2025-12-30');
   const [error, setError] = useState('');
@@ -8916,7 +8919,7 @@ const EditDatesModal = ({ isOpen, onClose, tripDates, onSave }) => {
 
   const handleSubmit = () => {
     if (new Date(endDate) <= new Date(startDate)) {
-      setError('End date must be after start date');
+      setError(t('profile.validation.invalidDates'));
       return;
     }
     onSave(startDate, endDate);
@@ -8929,7 +8932,7 @@ const EditDatesModal = ({ isOpen, onClose, tripDates, onSave }) => {
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div className="bg-stone-900 rounded-3xl max-w-sm w-full p-6 border border-stone-800">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-white">Edit Trip Dates</h2>
+          <h2 className="text-xl font-bold text-white">{t('profile.tripHeader.editDates')}</h2>
           <button onClick={onClose} className="p-2 hover:bg-stone-800 rounded-xl">
             <X size={20} className="text-stone-400" />
           </button>
@@ -8937,7 +8940,7 @@ const EditDatesModal = ({ isOpen, onClose, tripDates, onSave }) => {
 
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-stone-300 mb-2">Start Date</label>
+            <label className="block text-sm font-medium text-stone-300 mb-2">{t('profile.tripDates.start')}</label>
             <input
               type="date"
               value={startDate}
@@ -8950,7 +8953,7 @@ const EditDatesModal = ({ isOpen, onClose, tripDates, onSave }) => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-stone-300 mb-2">End Date</label>
+            <label className="block text-sm font-medium text-stone-300 mb-2">{t('profile.tripDates.end')}</label>
             <input
               type="date"
               value={endDate}
@@ -8973,7 +8976,7 @@ const EditDatesModal = ({ isOpen, onClose, tripDates, onSave }) => {
             onClick={handleSubmit}
             className="w-full py-3 rounded-xl font-semibold bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:shadow-lg hover:shadow-amber-500/25 transition-all duration-200"
           >
-            Save Dates
+            {t('common.save')}
           </button>
         </div>
       </div>
@@ -8984,6 +8987,7 @@ const EditDatesModal = ({ isOpen, onClose, tripDates, onSave }) => {
 // ==================== CLEAR DATA CONFIRMATION MODAL ====================
 
 const ClearDataModal = ({ isOpen, onClose, onConfirm }) => {
+  const { t } = useLanguage();
   if (!isOpen) return null;
 
   return (
@@ -8993,9 +8997,9 @@ const ClearDataModal = ({ isOpen, onClose, onConfirm }) => {
           <div className="w-16 h-16 rounded-full bg-rose-500/20 flex items-center justify-center mx-auto mb-4">
             <Trash2 size={28} className="text-rose-400" />
           </div>
-          <h2 className="text-xl font-bold text-white mb-2">Clear All Data?</h2>
+          <h2 className="text-xl font-bold text-white mb-2">{t('profile.dataManagement.clearConfirm')}</h2>
           <p className="text-stone-400 text-sm">
-            This will remove all family members, favorites, and trip settings. This action cannot be undone.
+            {t('profile.dataManagement.clearWarning')}
           </p>
         </div>
 
@@ -9004,7 +9008,7 @@ const ClearDataModal = ({ isOpen, onClose, onConfirm }) => {
             onClick={onClose}
             className="flex-1 py-3 rounded-xl font-semibold bg-stone-800 text-stone-300 hover:bg-stone-700 transition-colors"
           >
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             onClick={() => {
@@ -9013,7 +9017,7 @@ const ClearDataModal = ({ isOpen, onClose, onConfirm }) => {
             }}
             className="flex-1 py-3 rounded-xl font-semibold bg-rose-500 text-white hover:bg-rose-600 transition-colors"
           >
-            Clear All
+            {t('common.clear')}
           </button>
         </div>
       </div>
@@ -9024,6 +9028,7 @@ const ClearDataModal = ({ isOpen, onClose, onConfirm }) => {
 // ==================== PROFILE PAGE ====================
 
 const ProfilePage = ({ setActiveTab }) => {
+  const { t } = useLanguage();
   const {
     users,
     activeUserId,
@@ -9051,29 +9056,29 @@ const ProfilePage = ({ setActiveTab }) => {
 
   const handleAddUser = (name, color) => {
     addUser(name, color);
-    showToast(`${name} added to trip!`, 'success');
+    showToast(`${name} ${t('profile.toast.memberAdded')}`, 'success');
   };
 
   const handleUpdateUser = (userId, updates) => {
     updateUser(userId, updates);
-    showToast('Member updated', 'success');
+    showToast(t('profile.toast.memberUpdated'), 'success');
   };
 
   const handleRemoveUser = (userId) => {
     const user = users.find(u => u.id === userId);
     removeUser(userId);
-    showToast(`${user?.name} removed from trip`, 'info');
+    showToast(`${user?.name} ${t('profile.toast.memberRemoved')}`, 'info');
   };
 
   const handleSetActive = (userId) => {
     setActiveUser(userId);
     const user = users.find(u => u.id === userId);
-    showToast(`Switched to ${user?.name}'s view`, 'success');
+    showToast(`${t('profile.toast.switchedTo')} ${user?.name}`, 'success');
   };
 
   const handleClearData = () => {
     clearAllData();
-    showToast('All data cleared', 'info');
+    showToast(t('profile.dataManagement.dataCleared'), 'info');
   };
 
   const favoritesByType = getActiveFavoritesByType();
@@ -9086,8 +9091,8 @@ const ProfilePage = ({ setActiveTab }) => {
         <div className="flex items-center gap-3 mb-4">
           <span className="text-4xl">🌴</span>
           <div>
-            <h1 className="text-2xl font-bold text-white">Palm Springs Trip</h1>
-            <p className="text-white/80">{formatTripDates()} ({getTripDuration()} days)</p>
+            <h1 className="text-2xl font-bold text-white">{t('profile.tripHeader.title')}</h1>
+            <p className="text-white/80">{formatTripDates()} ({getTripDuration()} {t('profile.tripDates.duration')})</p>
           </div>
         </div>
         <button
@@ -9095,7 +9100,7 @@ const ProfilePage = ({ setActiveTab }) => {
           className="flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm rounded-xl text-white text-sm font-medium hover:bg-white/30 transition-colors"
         >
           <Calendar size={16} />
-          Edit Dates
+          {t('profile.tripHeader.editDates')}
         </button>
       </div>
 
@@ -9105,7 +9110,7 @@ const ProfilePage = ({ setActiveTab }) => {
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-white flex items-center gap-2">
               <Users size={20} className="text-amber-400" />
-              Family Members ({users.length})
+              {t('profile.familyMembers.title')} ({users.length})
             </h2>
           </div>
 
@@ -9137,7 +9142,7 @@ const ProfilePage = ({ setActiveTab }) => {
                     <p className="font-medium text-white">{user.name}</p>
                     {user.id === activeUserId && (
                       <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400">
-                        Active
+                        {t('profile.familyMembers.active')}
                       </span>
                     )}
                   </div>
@@ -9166,7 +9171,7 @@ const ProfilePage = ({ setActiveTab }) => {
             className="w-full mt-4 py-3 rounded-xl font-semibold bg-gradient-to-r from-teal-500 to-emerald-500 text-white flex items-center justify-center gap-2 hover:shadow-lg hover:shadow-teal-500/25 transition-all duration-200"
           >
             <UserPlus size={18} />
-            Add Family Member
+            {t('profile.familyMembers.addMember')}
           </button>
         </div>
 
@@ -9174,52 +9179,52 @@ const ProfilePage = ({ setActiveTab }) => {
         <div className="bg-stone-900/80 backdrop-blur-sm rounded-2xl p-4 border border-stone-800/50">
           <h2 className="text-lg font-semibold text-white flex items-center gap-2 mb-4">
             <Trophy size={20} className="text-amber-400" />
-            Trip Statistics
+            {t('profile.statistics.title')}
           </h2>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="bg-stone-800/60 rounded-xl p-3">
               <p className="text-2xl font-bold text-white">{totalFavorites}</p>
-              <p className="text-sm text-stone-400">Total Favorites</p>
+              <p className="text-sm text-stone-400">{t('profile.statistics.totalFavorites')}</p>
             </div>
             <div className="bg-stone-800/60 rounded-xl p-3">
               <p className="text-2xl font-bold text-white">{users.length}</p>
-              <p className="text-sm text-stone-400">Family Members</p>
+              <p className="text-sm text-stone-400">{t('profile.statistics.familyMembers')}</p>
             </div>
           </div>
 
           {activeUser && (
             <div className="mt-4 p-3 bg-stone-800/40 rounded-xl">
-              <p className="text-sm text-stone-400 mb-2">{activeUser.name}'s Favorites:</p>
+              <p className="text-sm text-stone-400 mb-2">{activeUser.name} {t('favorites.myFavorites')}:</p>
               <div className="flex flex-wrap gap-2">
                 {favoritesByType.golf > 0 && (
                   <span className="px-2 py-1 bg-emerald-500/20 text-emerald-400 rounded-lg text-xs">
-                    ⛳ {favoritesByType.golf} Golf
+                    ⛳ {favoritesByType.golf} {t('home.favorites.golf')}
                   </span>
                 )}
                 {favoritesByType.restaurants > 0 && (
                   <span className="px-2 py-1 bg-amber-500/20 text-amber-400 rounded-lg text-xs">
-                    🍽️ {favoritesByType.restaurants} Food
+                    🍽️ {favoritesByType.restaurants} {t('home.favorites.restaurants')}
                   </span>
                 )}
                 {favoritesByType.pickleball > 0 && (
                   <span className="px-2 py-1 bg-green-500/20 text-green-400 rounded-lg text-xs">
-                    🏓 {favoritesByType.pickleball} Pickleball
+                    🏓 {favoritesByType.pickleball} {t('home.favorites.pickleball')}
                   </span>
                 )}
                 {favoritesByType.hiking > 0 && (
                   <span className="px-2 py-1 bg-teal-500/20 text-teal-400 rounded-lg text-xs">
-                    🥾 {favoritesByType.hiking} Hikes
+                    🥾 {favoritesByType.hiking} {t('home.favorites.hikes')}
                   </span>
                 )}
                 {favoritesByType.activities > 0 && (
                   <span className="px-2 py-1 bg-purple-500/20 text-purple-400 rounded-lg text-xs">
-                    🎯 {favoritesByType.activities} Activities
+                    🎯 {favoritesByType.activities} {t('home.favorites.activities')}
                   </span>
                 )}
                 {favoritesByType.daytrips > 0 && (
                   <span className="px-2 py-1 bg-rose-500/20 text-rose-400 rounded-lg text-xs">
-                    🚗 {favoritesByType.daytrips} Day Trips
+                    🚗 {favoritesByType.daytrips} {t('home.favorites.trips')}
                   </span>
                 )}
               </div>
@@ -9228,7 +9233,7 @@ const ProfilePage = ({ setActiveTab }) => {
 
           {lastUpdated && (
             <p className="text-xs text-stone-500 mt-3">
-              Last updated: {new Date(lastUpdated).toLocaleString()}
+              {t('profile.statistics.lastUpdated')}: {new Date(lastUpdated).toLocaleString()}
             </p>
           )}
         </div>
@@ -9237,16 +9242,16 @@ const ProfilePage = ({ setActiveTab }) => {
         <div className="bg-stone-900/80 backdrop-blur-sm rounded-2xl p-4 border border-stone-800/50">
           <h2 className="text-lg font-semibold text-white flex items-center gap-2 mb-4">
             <Settings size={20} className="text-stone-400" />
-            Data Management
+            {t('profile.dataManagement.title')}
           </h2>
 
           <div className="space-y-3">
             <button
               className="w-full py-3 px-4 rounded-xl bg-stone-800/60 text-stone-300 flex items-center gap-3 hover:bg-stone-800 transition-colors"
-              onClick={() => showToast('Export feature coming soon!', 'info')}
+              onClick={() => showToast(t('profile.dataManagement.exportComingSoon'), 'info')}
             >
               <Download size={18} />
-              Export Trip Data
+              {t('profile.dataManagement.exportData')}
             </button>
 
             <button
@@ -9254,7 +9259,7 @@ const ProfilePage = ({ setActiveTab }) => {
               className="w-full py-3 px-4 rounded-xl bg-rose-500/10 text-rose-400 flex items-center gap-3 hover:bg-rose-500/20 transition-colors"
             >
               <Trash2 size={18} />
-              Clear All Data
+              {t('profile.dataManagement.clearData')}
             </button>
           </div>
         </div>
@@ -9300,7 +9305,8 @@ const ProfilePage = ({ setActiveTab }) => {
 
 // ==================== ONBOARDING MODAL ====================
 
-const OnboardingModal = ({ isOpen, onComplete }) => {
+const OnboardingModal = ({ isOpen, onComplete, onSkip }) => {
+  const { t } = useLanguage();
   const { addUser, updateTripDates, userColors } = useUsers();
   const [step, setStep] = useState(1);
   const [members, setMembers] = useState([{ name: '', color: USER_COLORS[0].hex }]);
@@ -9329,7 +9335,7 @@ const OnboardingModal = ({ isOpen, onComplete }) => {
 
   const handleComplete = () => {
     if (new Date(endDate) <= new Date(startDate)) {
-      setDateError('End date must be after start date');
+      setDateError(t('profile.validation.invalidDates'));
       return;
     }
 
@@ -9354,8 +9360,14 @@ const OnboardingModal = ({ isOpen, onComplete }) => {
         {/* Header */}
         <div className="text-center mb-6">
           <span className="text-5xl mb-4 block">🌴</span>
-          <h1 className="text-2xl font-bold text-white mb-2">Welcome to Palm Springs!</h1>
-          <p className="text-stone-400">Let's set up your family trip</p>
+          <h1 className="text-2xl font-bold text-white mb-2">{t('onboarding.welcome')}</h1>
+          <p className="text-stone-400">{t('onboarding.letsSetup')}</p>
+          <button
+            onClick={onSkip}
+            className="mt-3 text-stone-500 text-sm hover:text-stone-300 transition-colors underline underline-offset-2"
+          >
+            {t('onboarding.skipForNow')}
+          </button>
         </div>
 
         {/* Step Indicator */}
@@ -9367,7 +9379,7 @@ const OnboardingModal = ({ isOpen, onComplete }) => {
 
         {step === 1 && (
           <div className="space-y-4">
-            <h2 className="text-lg font-semibold text-white">Step 1: Who's coming?</h2>
+            <h2 className="text-lg font-semibold text-white">{t('onboarding.step1.title')}</h2>
 
             <div className="space-y-3 max-h-60 overflow-y-auto">
               {members.map((member, index) => (
@@ -9384,7 +9396,7 @@ const OnboardingModal = ({ isOpen, onComplete }) => {
                     type="text"
                     value={member.name}
                     onChange={(e) => updateMember(index, 'name', e.target.value)}
-                    placeholder="Name..."
+                    placeholder={t('onboarding.step1.namePlaceholder')}
                     className="flex-1 bg-transparent text-white placeholder-stone-500 focus:outline-none"
                   />
                   {members.length > 1 && (
@@ -9404,7 +9416,7 @@ const OnboardingModal = ({ isOpen, onComplete }) => {
               className="w-full py-2 rounded-xl border-2 border-dashed border-stone-700 text-stone-400 hover:border-stone-600 hover:text-stone-300 transition-colors flex items-center justify-center gap-2"
             >
               <Plus size={16} />
-              Add Another Person
+              {t('onboarding.step1.addAnother')}
             </button>
 
             <button
@@ -9416,18 +9428,18 @@ const OnboardingModal = ({ isOpen, onComplete }) => {
                   : 'bg-stone-800 text-stone-500 cursor-not-allowed'
               }`}
             >
-              Next
+              {t('common.next')}
             </button>
           </div>
         )}
 
         {step === 2 && (
           <div className="space-y-4">
-            <h2 className="text-lg font-semibold text-white">Step 2: When are you visiting?</h2>
+            <h2 className="text-lg font-semibold text-white">{t('onboarding.step2.title')}</h2>
 
             <div className="space-y-3">
               <div>
-                <label className="block text-sm text-stone-400 mb-1">Start Date</label>
+                <label className="block text-sm text-stone-400 mb-1">{t('onboarding.step2.startDate')}</label>
                 <input
                   type="date"
                   value={startDate}
@@ -9440,7 +9452,7 @@ const OnboardingModal = ({ isOpen, onComplete }) => {
               </div>
 
               <div>
-                <label className="block text-sm text-stone-400 mb-1">End Date</label>
+                <label className="block text-sm text-stone-400 mb-1">{t('onboarding.step2.endDate')}</label>
                 <input
                   type="date"
                   value={endDate}
@@ -9465,13 +9477,13 @@ const OnboardingModal = ({ isOpen, onComplete }) => {
                 onClick={() => setStep(1)}
                 className="flex-1 py-3 rounded-xl font-semibold bg-stone-800 text-stone-300 hover:bg-stone-700 transition-colors"
               >
-                Back
+                {t('common.back')}
               </button>
               <button
                 onClick={handleComplete}
                 className="flex-1 py-3 rounded-xl font-semibold bg-gradient-to-r from-teal-500 to-emerald-500 text-white hover:shadow-lg hover:shadow-teal-500/25 transition-all duration-200"
               >
-                Start Planning →
+                {t('onboarding.startPlanning')} →
               </button>
             </div>
           </div>
@@ -9484,13 +9496,14 @@ const OnboardingModal = ({ isOpen, onComplete }) => {
 // ==================== USER SWITCHER MODAL ====================
 
 const UserSwitcherModal = ({ isOpen, onClose, setActiveTab }) => {
+  const { t } = useLanguage();
   const { users, activeUserId, setActiveUser } = useUsers();
   const { showToast } = useToast();
 
   const handleSwitch = (userId) => {
     setActiveUser(userId);
     const user = users.find(u => u.id === userId);
-    showToast(`Switched to ${user?.name}'s view`, 'success');
+    showToast(`${t('userSwitcher.switchedTo')} ${user?.name}`, 'success');
     onClose();
   };
 
@@ -9504,7 +9517,7 @@ const UserSwitcherModal = ({ isOpen, onClose, setActiveTab }) => {
       >
         <div className="w-12 h-1 bg-stone-700 rounded-full mx-auto mb-4 sm:hidden" />
 
-        <h2 className="text-lg font-semibold text-white mb-4">Switch User</h2>
+        <h2 className="text-lg font-semibold text-white mb-4">{t('userSwitcher.title')}</h2>
 
         <div className="space-y-2 max-h-80 overflow-y-auto">
           {users.map((user) => (
@@ -9543,7 +9556,7 @@ const UserSwitcherModal = ({ isOpen, onClose, setActiveTab }) => {
             className="w-full py-3 rounded-xl bg-stone-800 text-stone-300 font-medium hover:bg-stone-700 transition-colors flex items-center justify-center gap-2"
           >
             <Settings size={16} />
-            Manage Family
+            {t('userSwitcher.manageFamily')}
           </button>
         </div>
 
@@ -9551,7 +9564,7 @@ const UserSwitcherModal = ({ isOpen, onClose, setActiveTab }) => {
           onClick={onClose}
           className="w-full mt-2 py-3 text-stone-500 font-medium"
         >
-          Cancel
+          {t('common.cancel')}
         </button>
       </div>
     </div>
@@ -9565,14 +9578,29 @@ const AppContent = () => {
   const [detailItem, setDetailItem] = useState(null);
   const [showUserSwitcher, setShowUserSwitcher] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [hasSkippedOnboarding, setHasSkippedOnboarding] = useState(() => {
+    try {
+      return localStorage.getItem('palm-springs-skipped-onboarding') === 'true';
+    } catch {
+      return false;
+    }
+  });
   const { needsOnboarding } = useUsers();
 
-  // Show onboarding when needed
+  // Show onboarding when needed (unless skipped)
   useEffect(() => {
-    if (needsOnboarding) {
+    if (needsOnboarding && !hasSkippedOnboarding) {
       setShowOnboarding(true);
     }
-  }, [needsOnboarding]);
+  }, [needsOnboarding, hasSkippedOnboarding]);
+
+  const handleSkipOnboarding = () => {
+    setHasSkippedOnboarding(true);
+    setShowOnboarding(false);
+    try {
+      localStorage.setItem('palm-springs-skipped-onboarding', 'true');
+    } catch {}
+  };
 
   return (
     <FavoritesProvider>
@@ -9622,6 +9650,7 @@ const AppContent = () => {
             <OnboardingModal
               isOpen={showOnboarding}
               onComplete={() => setShowOnboarding(false)}
+              onSkip={handleSkipOnboarding}
             />
           </div>
         </ToastProvider>

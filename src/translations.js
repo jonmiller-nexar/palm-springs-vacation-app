@@ -238,7 +238,12 @@ export const translations = {
         gatedCommunity: "Gated Community",
         gateCode: "Gate code will be provided by host",
         parking: "Parking",
-        houseRules: "House Rules"
+        houseRules: "House Rules",
+        accessCodes: "Access Codes",
+        gateEntry: "Mountain Gate Entry",
+        frontDoor: "Front Door",
+        insideGarage: "Inside Garage",
+        outsideGarage: "Outside Garage"
       },
       packingList: {
         title: "Packing Checklist",
@@ -1193,7 +1198,12 @@ export const translations = {
         gatedCommunity: "Khu dân cư có cổng",
         gateCode: "Mã cổng sẽ được chủ nhà cung cấp",
         parking: "Đỗ xe",
-        houseRules: "Nội quy nhà"
+        houseRules: "Nội quy nhà",
+        accessCodes: "Mã Truy Cập",
+        gateEntry: "Cổng Mountain Gate",
+        frontDoor: "Cửa Trước",
+        insideGarage: "Garage Bên Trong",
+        outsideGarage: "Garage Bên Ngoài"
       },
       packingList: {
         title: "Danh Sách Đồ Đạc",

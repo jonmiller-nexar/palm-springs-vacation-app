@@ -17,6 +17,12 @@ const ACCOMMODATION = {
     network: "Mira Grande Guest",
     password: "Grande"
   },
+  codes: {
+    gateEntry: "1159",
+    frontDoor: "8803",
+    insideGarage: "8803",
+    outsideGarage: "7880"
+  },
   airbnbUrl: "https://www.airbnb.com/rooms/52685883",
   gatedCommunity: true,
   parking: "3 spots in driveway"
@@ -3873,6 +3879,7 @@ const WeatherCard = ({ compact }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(null);
+  const { t } = useLanguage();
 
   useEffect(() => {
     const fetchWeather = async () => {
@@ -4076,6 +4083,7 @@ const WeatherCard = ({ compact }) => {
 const AccommodationCard = () => {
   const [copied, setCopied] = useState(false);
   const { showToast } = useToast();
+  const { t } = useLanguage();
 
   const copyWifiPassword = async () => {
     try {
@@ -4199,13 +4207,33 @@ const AccommodationCard = () => {
         <span className="text-amber-50 text-sm font-medium">{ACCOMMODATION.parking}</span>
       </div>
 
-      {/* Gated Community Note */}
-      {ACCOMMODATION.gatedCommunity && (
-        <div className="flex items-start gap-2 mb-4 p-2 bg-amber-500/10 rounded-lg border border-amber-500/20">
-          <AlertTriangle size={14} className="text-amber-400 mt-0.5 flex-shrink-0" />
-          <p className="text-amber-200/80 text-xs">Gated community - host will provide entry codes</p>
+      {/* Access Codes */}
+      <div className="bg-amber-900/20 rounded-xl p-3 border border-amber-700/30 mb-4">
+        <div className="flex items-center gap-2 mb-3">
+          <div className="p-1.5 bg-amber-500/20 rounded-lg">
+            <Settings size={14} className="text-amber-400" />
+          </div>
+          <span className="text-amber-300 font-semibold text-sm">{t('home.accommodation.accessCodes')}</span>
         </div>
-      )}
+        <div className="grid grid-cols-2 gap-2">
+          <div className="bg-stone-900/50 rounded-lg p-2">
+            <p className="text-stone-500 text-[10px] uppercase">{t('home.accommodation.gateEntry')}</p>
+            <p className="text-amber-50 font-mono font-bold">{ACCOMMODATION.codes.gateEntry}</p>
+          </div>
+          <div className="bg-stone-900/50 rounded-lg p-2">
+            <p className="text-stone-500 text-[10px] uppercase">{t('home.accommodation.frontDoor')}</p>
+            <p className="text-amber-50 font-mono font-bold">{ACCOMMODATION.codes.frontDoor}</p>
+          </div>
+          <div className="bg-stone-900/50 rounded-lg p-2">
+            <p className="text-stone-500 text-[10px] uppercase">{t('home.accommodation.insideGarage')}</p>
+            <p className="text-amber-50 font-mono font-bold">{ACCOMMODATION.codes.insideGarage}</p>
+          </div>
+          <div className="bg-stone-900/50 rounded-lg p-2">
+            <p className="text-stone-500 text-[10px] uppercase">{t('home.accommodation.outsideGarage')}</p>
+            <p className="text-amber-50 font-mono font-bold">{ACCOMMODATION.codes.outsideGarage}</p>
+          </div>
+        </div>
+      </div>
 
       {/* Airbnb Button */}
       <a
@@ -4357,6 +4385,7 @@ const GolfDetailModal = ({ course, onClose }) => {
   const [heartAnimating, setHeartAnimating] = useState(false);
   const { activeUserId, toggleFavorite, isFavorited, getUsersWhoFavorited } = useFavorites();
   const { showToast } = useToast();
+  const { t } = useLanguage();
 
   if (!course) return null;
 
@@ -4985,6 +5014,7 @@ const PickleballDetailModal = ({ venue, onClose }) => {
   const [heartAnimating, setHeartAnimating] = useState(false);
   const { activeUserId, toggleFavorite, isFavorited, getUsersWhoFavorited } = useFavorites();
   const { showToast } = useToast();
+  const { t } = useLanguage();
 
   if (!venue) return null;
 
@@ -5274,6 +5304,7 @@ const HikingDetailModal = ({ trail, onClose }) => {
   const [heartAnimating, setHeartAnimating] = useState(false);
   const { activeUserId, toggleFavorite, isFavorited, getUsersWhoFavorited } = useFavorites();
   const { showToast } = useToast();
+  const { t } = useLanguage();
 
   if (!trail) return null;
 
@@ -5610,6 +5641,7 @@ const ActivityDetailModal = ({ activity, onClose }) => {
   const [heartAnimating, setHeartAnimating] = useState(false);
   const { activeUserId, toggleFavorite, isFavorited, getUsersWhoFavorited } = useFavorites();
   const { showToast } = useToast();
+  const { t } = useLanguage();
 
   if (!activity) return null;
 
@@ -5879,6 +5911,7 @@ const DayTripDetailModal = ({ trip, onClose }) => {
   const [heartAnimating, setHeartAnimating] = useState(false);
   const { activeUserId, toggleFavorite, isFavorited, getUsersWhoFavorited } = useFavorites();
   const { showToast } = useToast();
+  const { t } = useLanguage();
 
   if (!trip) return null;
 
@@ -9571,6 +9604,368 @@ const UserSwitcherModal = ({ isOpen, onClose, setActiveTab }) => {
   );
 };
 
+// ==================== CHAT ASSISTANT ====================
+
+const ChatAssistant = ({ onViewGolfCourse, onViewRestaurant }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [messages, setMessages] = useState([]);
+  const [inputValue, setInputValue] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [hasShownGreeting, setHasShownGreeting] = useState(false);
+  const messagesEndRef = useRef(null);
+  const inputRef = useRef(null);
+  const { t } = useLanguage();
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
+  useEffect(() => {
+    if (isOpen && !hasShownGreeting) {
+      setMessages([{
+        role: 'assistant',
+        content: `👋 Hi! I'm your Palm Springs assistant.\n\nI can help you:\n• Find golf deals and courses\n• Recommend restaurants\n• Suggest activities & hikes\n• Answer trip questions\n• Plan your itinerary\n\nTry asking:\n💬 "Best golf deals under $100"\n💬 "Where should we eat dinner?"\n💬 "Easy hikes for beginners"`,
+        timestamp: new Date()
+      }]);
+      setHasShownGreeting(true);
+    }
+  }, [isOpen, hasShownGreeting]);
+
+  const suggestedQuestions = [
+    { emoji: '🏌️', text: 'Golf deals' },
+    { emoji: '🍽️', text: 'Dinner spots' },
+    { emoji: '🥾', text: 'Easy hikes' },
+    { emoji: '📅', text: 'Plan Saturday' },
+    { emoji: '🏠', text: 'WiFi password' },
+    { emoji: '💰', text: 'Budget activities' },
+  ];
+
+  const getContextForQuestion = (question) => {
+    const lowerQ = question.toLowerCase();
+    let context = '';
+
+    // Golf context
+    if (lowerQ.includes('golf') || lowerQ.includes('course') || lowerQ.includes('tee')) {
+      context += `\n\nGOLF COURSES DATA:\n`;
+      GOLF_COURSES.forEach(c => {
+        context += `- ${c.name}: ${c.priceRange}, ${c.difficulty} difficulty, Slope ${c.slope}, Best time: ${c.bestTime}. ${c.decemberSuitability}\n`;
+      });
+    }
+
+    // Restaurant context
+    if (lowerQ.includes('eat') || lowerQ.includes('food') || lowerQ.includes('dinner') || lowerQ.includes('lunch') || lowerQ.includes('breakfast') || lowerQ.includes('restaurant')) {
+      context += `\n\nRESTAURANT DATA:\n`;
+      Object.values(RESTAURANTS).flat().slice(0, 15).forEach(r => {
+        context += `- ${r.name}: ${r.cuisine}, ${r.priceRange}, ${r.neighborhood}. ${r.mustTry || ''}\n`;
+      });
+    }
+
+    // Hiking context
+    if (lowerQ.includes('hike') || lowerQ.includes('trail') || lowerQ.includes('walk') || lowerQ.includes('outdoor')) {
+      context += `\n\nHIKING TRAILS:\n`;
+      HIKING_TRAILS.forEach(t => {
+        context += `- ${t.name}: ${t.difficulty}, ${t.distance}, ${t.elevationGain} elevation. ${t.highlight}\n`;
+      });
+    }
+
+    // Pickleball context
+    if (lowerQ.includes('pickleball') || lowerQ.includes('pickle')) {
+      context += `\n\nPICKLEBALL VENUES:\n`;
+      PICKLEBALL_VENUES.forEach(v => {
+        context += `- ${v.name}: ${v.courts} courts, ${v.skillLevel}, ${v.type}. ${v.bestTime}\n`;
+      });
+    }
+
+    // Activities context
+    if (lowerQ.includes('activity') || lowerQ.includes('activities') || lowerQ.includes('do') || lowerQ.includes('spa') || lowerQ.includes('museum')) {
+      context += `\n\nACTIVITIES:\n`;
+      ACTIVITIES.slice(0, 10).forEach(a => {
+        context += `- ${a.name}: ${a.category}, ${a.priceRange}, ${a.duration}. ${a.highlight}\n`;
+      });
+    }
+
+    // Day trips context
+    if (lowerQ.includes('day trip') || lowerQ.includes('drive') || lowerQ.includes('joshua') || lowerQ.includes('trip')) {
+      context += `\n\nDAY TRIPS:\n`;
+      DAY_TRIPS.forEach(t => {
+        context += `- ${t.name}: ${t.driveTime} drive, ${t.type}. ${t.highlight}\n`;
+      });
+    }
+
+    // WiFi/accommodation
+    if (lowerQ.includes('wifi') || lowerQ.includes('password') || lowerQ.includes('stay') || lowerQ.includes('house') || lowerQ.includes('airbnb')) {
+      context += `\n\nACCOMMODATION:\nStaying at: ${ACCOMMODATION.name}\nAddress: ${ACCOMMODATION.address}\nCheck-in: ${ACCOMMODATION.checkIn}\nCheck-out: ${ACCOMMODATION.checkOut}\nWiFi Network: ${ACCOMMODATION.wifi.network}\nWiFi Password: ${ACCOMMODATION.wifi.password}\nHost: ${ACCOMMODATION.contact.name}, Phone: ${ACCOMMODATION.contact.phone}`;
+    }
+
+    return context;
+  };
+
+  const handleSend = async (messageText = inputValue) => {
+    if (!messageText.trim() || isLoading) return;
+
+    const userMessage = {
+      role: 'user',
+      content: messageText.trim(),
+      timestamp: new Date()
+    };
+
+    setMessages(prev => [...prev, userMessage]);
+    setInputValue('');
+    setIsLoading(true);
+
+    try {
+      const context = getContextForQuestion(messageText);
+
+      const systemPrompt = `You are a helpful Palm Springs vacation assistant for a family trip Dec 27-30, 2025.
+
+Current context:
+- Weather: 68-75°F highs, clear skies expected
+- Trip dates: Dec 27-30, 2025
+- Accommodation: ${ACCOMMODATION.name}, ${ACCOMMODATION.address}
+- WiFi: Network "${ACCOMMODATION.wifi.network}", Password "${ACCOMMODATION.wifi.password}"
+- Host: ${ACCOMMODATION.contact.name}, ${ACCOMMODATION.contact.phone}
+
+When answering:
+- Be concise and helpful (2-3 paragraphs max)
+- Use emojis sparingly for visual breaks
+- Format lists with bullets when showing multiple options
+- Include specific details (prices, times, locations)
+- Suggest booking strategies when relevant
+
+For golf questions, prioritize value courses:
+- Tahquitz Creek Legend: $70-90 twilight
+- Escena Golf Club: $80-110 twilight
+- Eagle Falls: $80-110
+
+For restaurants, mention reservation requirements.
+${context}`;
+
+      const conversationHistory = messages.slice(-10).map(m => ({
+        role: m.role,
+        content: m.content
+      }));
+      conversationHistory.push({ role: 'user', content: messageText });
+
+      const response = await fetch('/.netlify/functions/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          system: systemPrompt,
+          messages: conversationHistory
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error('API request failed');
+      }
+
+      const data = await response.json();
+      const assistantMessage = {
+        role: 'assistant',
+        content: data.content[0].text,
+        timestamp: new Date()
+      };
+
+      setMessages(prev => [...prev, assistantMessage]);
+    } catch (error) {
+      console.error('Chat API Error:', error);
+      console.error('API Key configured?', !!import.meta.env.VITE_ANTHROPIC_API_KEY);
+      console.error('API Key prefix:', import.meta.env.VITE_ANTHROPIC_API_KEY?.substring(0, 10) + '...');
+
+      let errorMessage = '😅 Sorry, I\'m having trouble connecting right now.';
+      if (!import.meta.env.VITE_ANTHROPIC_API_KEY) {
+        errorMessage = '🔑 API key not configured. Please add VITE_ANTHROPIC_API_KEY to your environment variables.';
+      } else if (error.message?.includes('401') || error.message?.includes('403')) {
+        errorMessage = '🔑 API key is invalid. Please check your Anthropic API key.';
+      }
+
+      setMessages(prev => [...prev, {
+        role: 'assistant',
+        content: `${errorMessage}\n\nIn the meantime, you can browse the app tabs for golf courses, restaurants, and activities!`,
+        timestamp: new Date(),
+        isError: true
+      }]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
+    }
+  };
+
+  const handleSuggestionClick = (text) => {
+    handleSend(text);
+  };
+
+  const clearConversation = () => {
+    setMessages([]);
+    setHasShownGreeting(false);
+  };
+
+  return (
+    <>
+      {/* Floating Chat Button */}
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className={`fixed bottom-28 right-4 w-14 h-14 rounded-full bg-gradient-to-br from-teal-500 to-emerald-500 shadow-2xl shadow-teal-500/30 flex items-center justify-center text-white hover:scale-110 active:scale-95 transition-all z-40 ${!isOpen ? 'animate-bounce-subtle' : ''}`}
+        aria-label={isOpen ? 'Close chat' : 'Open chat assistant'}
+      >
+        {isOpen ? <X size={24} /> : <MessageCircle size={24} />}
+      </button>
+
+      {/* Chat Panel */}
+      {isOpen && (
+        <div className="fixed bottom-28 right-4 w-[calc(100vw-2rem)] sm:w-[380px] h-[500px] sm:h-[550px] bg-stone-950 rounded-3xl shadow-2xl border border-stone-800/80 flex flex-col overflow-hidden z-40 animate-slide-up">
+          {/* Header */}
+          <div className="bg-gradient-to-r from-teal-600 to-emerald-600 p-4 flex items-center justify-between flex-shrink-0">
+            <div className="flex items-center gap-2 text-white">
+              <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
+                <Sparkles size={16} />
+              </div>
+              <div>
+                <span className="font-semibold text-sm">Palm Springs Assistant</span>
+                <p className="text-[10px] text-teal-100/80">Powered by Claude AI</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={clearConversation}
+                className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+                title="Clear conversation"
+              >
+                <Trash2 size={16} className="text-white/80" />
+              </button>
+              <button
+                onClick={() => setIsOpen(false)}
+                className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+              >
+                <X size={18} className="text-white" />
+              </button>
+            </div>
+          </div>
+
+          {/* Messages Area */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-hide">
+            {messages.map((msg, idx) => (
+              <div
+                key={idx}
+                className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+              >
+                <div
+                  className={`max-w-[85%] ${
+                    msg.role === 'user'
+                      ? 'bg-teal-600/20 border border-teal-500/30 rounded-2xl rounded-br-md'
+                      : 'bg-stone-800/60 border border-stone-700/50 rounded-2xl rounded-bl-md'
+                  } px-4 py-3`}
+                >
+                  {msg.role === 'assistant' && (
+                    <div className="flex items-center gap-2 mb-2">
+                      <div className="w-5 h-5 rounded-full bg-teal-500/20 flex items-center justify-center">
+                        <Sparkles size={10} className="text-teal-400" />
+                      </div>
+                      <span className="text-[10px] text-teal-400 font-medium">AI Assistant</span>
+                    </div>
+                  )}
+                  <p className={`text-sm whitespace-pre-wrap ${
+                    msg.role === 'user' ? 'text-teal-50' : 'text-stone-200'
+                  }`}>
+                    {msg.content}
+                  </p>
+                  <p className={`text-[10px] mt-2 ${
+                    msg.role === 'user' ? 'text-teal-400/60 text-right' : 'text-stone-500'
+                  }`}>
+                    {msg.timestamp.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+                  </p>
+                </div>
+              </div>
+            ))}
+
+            {/* Typing Indicator */}
+            {isLoading && (
+              <div className="flex justify-start">
+                <div className="bg-stone-800/60 border border-stone-700/50 rounded-2xl rounded-bl-md px-4 py-3">
+                  <div className="flex items-center gap-2">
+                    <div className="w-5 h-5 rounded-full bg-teal-500/20 flex items-center justify-center">
+                      <Sparkles size={10} className="text-teal-400" />
+                    </div>
+                    <div className="flex gap-1">
+                      <span className="w-2 h-2 bg-teal-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></span>
+                      <span className="w-2 h-2 bg-teal-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></span>
+                      <span className="w-2 h-2 bg-teal-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div ref={messagesEndRef} />
+          </div>
+
+          {/* Input Area */}
+          <div className="p-3 border-t border-stone-800/80 flex-shrink-0 bg-stone-900/50">
+            {/* Suggested Questions */}
+            <div className="flex gap-2 mb-3 overflow-x-auto pb-1 scrollbar-hide">
+              {suggestedQuestions.map((q, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => handleSuggestionClick(q.text)}
+                  disabled={isLoading}
+                  className="flex-shrink-0 px-3 py-1.5 bg-stone-800/60 hover:bg-stone-700/60 border border-stone-700/50 rounded-full text-xs text-stone-300 hover:text-teal-300 transition-colors disabled:opacity-50"
+                >
+                  {q.emoji} {q.text}
+                </button>
+              ))}
+            </div>
+
+            {/* Input Bar */}
+            <div className="flex gap-2">
+              <textarea
+                ref={inputRef}
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Ask me anything about Palm Springs..."
+                disabled={isLoading}
+                rows={1}
+                className="flex-1 bg-stone-800/60 border border-stone-700/50 rounded-xl px-4 py-2.5 text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:border-teal-500/50 focus:ring-1 focus:ring-teal-500/30 resize-none disabled:opacity-50"
+                style={{ maxHeight: '100px' }}
+              />
+              <button
+                onClick={() => handleSend()}
+                disabled={!inputValue.trim() || isLoading}
+                className="w-10 h-10 bg-gradient-to-br from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 disabled:from-stone-700 disabled:to-stone-700 rounded-xl flex items-center justify-center text-white transition-all disabled:opacity-50"
+              >
+                <ChevronRight size={20} />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Custom animation styles */}
+      <style>{`
+        @keyframes bounce-subtle {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-4px); }
+        }
+        .animate-bounce-subtle {
+          animation: bounce-subtle 2s ease-in-out 3;
+        }
+      `}</style>
+    </>
+  );
+};
+
 // ==================== APP CONTENT (Inside UserProvider) ====================
 
 const AppContent = () => {
@@ -9631,6 +10026,9 @@ const AppContent = () => {
               setActiveTab={setActiveTab}
               onUserClick={() => setShowUserSwitcher(true)}
             />
+
+            {/* AI Chat Assistant */}
+            <ChatAssistant />
 
             {detailItem?.type === 'golf' && (
               <GolfDetailModal

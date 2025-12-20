@@ -13,6 +13,7 @@ export const translations = {
     // Common actions and labels
     common: {
       search: "Search",
+      searchPlaceholder: "Search golf, food, activities...",
       searchClear: "Search cleared",
       noResults: "No results",
       tryDifferent: "Try different keywords",
@@ -973,6 +974,7 @@ export const translations = {
     // Common actions and labels
     common: {
       search: "Tìm kiếm",
+      searchPlaceholder: "Tìm golf, nhà hàng, hoạt động...",
       searchClear: "Đã xóa tìm kiếm",
       noResults: "Không có kết quả",
       tryDifferent: "Thử từ khóa khác",

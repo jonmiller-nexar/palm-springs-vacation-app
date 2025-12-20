@@ -2,6 +2,74 @@ import React, { useState, useEffect, createContext, useContext, useCallback, use
 import { Sun, Cloud, Wind, Droplets, MapPin, Clock, Star, Heart, Calendar, Users, Camera, ChevronRight, ChevronLeft, ChevronDown, Menu, X, Search, Filter, Phone, Navigation, Car, Utensils, Coffee, Moon, Sparkles, Mountain, TreePine, ShoppingBag, Gem, Home, Map, Compass, Plus, Check, ThumbsUp, ThumbsDown, MessageCircle, DollarSign, Wifi, WifiOff, Share2, BookOpen, Trophy, Zap, Sunset, Volume2, ExternalLink, Image, AlertTriangle, Award, Target, Waves, Trees, Dog, Backpack, Ticket, Building2, Palette, ShoppingCart, Leaf, TrendingDown, Copy, Globe, Trash2, Edit3, UserPlus, LogOut, Download, Settings } from 'lucide-react';
 import { translations, getTranslation } from './translations';
 
+// ==================== FUZZY SEARCH UTILITY ====================
+// Simple fuzzy match: checks if search terms appear in text with tolerance for typos
+const fuzzyMatch = (text, query) => {
+  if (!query || !text) return true;
+  if (!query.trim()) return true;
+
+  const normalizedText = text.toLowerCase().replace(/[^a-z0-9\s]/g, '');
+  const searchTerms = query.toLowerCase().trim().split(/\s+/).filter(term => term.length > 0);
+
+  // For each search term, check if it matches (exact or fuzzy)
+  return searchTerms.every(term => {
+    // Exact substring match
+    if (normalizedText.includes(term)) return true;
+
+    // For short terms (1-2 chars), only exact match
+    if (term.length <= 2) return false;
+
+    // Fuzzy match: check if the term is "close enough" to any word in the text
+    const textWords = normalizedText.split(/\s+/);
+    return textWords.some(word => {
+      // Skip very short words
+      if (word.length < 2) return false;
+
+      // Check Levenshtein-like similarity
+      // Allow 1 error for terms 3-5 chars, 2 errors for longer terms
+      const maxErrors = term.length <= 5 ? 1 : 2;
+      return levenshteinDistance(term, word) <= maxErrors ||
+             word.startsWith(term.slice(0, -1)) || // Handles missing last char
+             term.startsWith(word.slice(0, -1));   // Handles extra char in search
+    });
+  });
+};
+
+// Simple Levenshtein distance calculation
+const levenshteinDistance = (a, b) => {
+  if (a.length === 0) return b.length;
+  if (b.length === 0) return a.length;
+
+  const matrix = [];
+
+  // Initialize first column
+  for (let i = 0; i <= b.length; i++) {
+    matrix[i] = [i];
+  }
+
+  // Initialize first row
+  for (let j = 0; j <= a.length; j++) {
+    matrix[0][j] = j;
+  }
+
+  // Fill in the rest
+  for (let i = 1; i <= b.length; i++) {
+    for (let j = 1; j <= a.length; j++) {
+      if (b.charAt(i - 1) === a.charAt(j - 1)) {
+        matrix[i][j] = matrix[i - 1][j - 1];
+      } else {
+        matrix[i][j] = Math.min(
+          matrix[i - 1][j - 1] + 1, // substitution
+          matrix[i][j - 1] + 1,     // insertion
+          matrix[i - 1][j] + 1      // deletion
+        );
+      }
+    }
+  }
+
+  return matrix[b.length][a.length];
+};
+
 // ==================== ACCOMMODATION DATA ====================
 const ACCOMMODATION = {
   name: "Mountain Gate Desert Oasis",
@@ -6257,6 +6325,9 @@ const HomePage = ({ setActiveTab, setDetailItem }) => {
   const { t, language } = useLanguage();
   const featuredCourse = GOLF_COURSES.find(c => c.id === 5); // Escena
   const [homeTab, setHomeTab] = useState('overview');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showSearchResults, setShowSearchResults] = useState(false);
+  const searchRef = useRef(null);
   const [packingChecked, setPackingChecked] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem('palm-springs-packing') || '{}');
@@ -6267,6 +6338,82 @@ const HomePage = ({ setActiveTab, setDetailItem }) => {
   const { activeUserId, setActiveUserId, activeUser, familyMembers, getActiveFavoritesByType, getActiveFavoritesCount } = useFavorites();
   const favoritesByType = getActiveFavoritesByType();
   const totalFavorites = getActiveFavoritesCount();
+
+  // Global search function for all content
+  const getSearchResults = useCallback(() => {
+    if (!searchQuery.trim()) return [];
+    const results = [];
+
+    // Search golf courses
+    GOLF_COURSES.forEach(course => {
+      const searchableText = [course.name, course.type, course.difficulty, course.vibe, course.address].filter(Boolean).join(' ');
+      if (fuzzyMatch(searchableText, searchQuery)) {
+        results.push({ type: 'golf', item: course, icon: '🏌️', tab: 'golf' });
+      }
+    });
+
+    // Search restaurants
+    Object.values(RESTAURANTS).flat().forEach(restaurant => {
+      const searchableText = [restaurant.name, restaurant.neighborhood, restaurant.why, ...(restaurant.tags || [])].filter(Boolean).join(' ');
+      if (fuzzyMatch(searchableText, searchQuery)) {
+        results.push({ type: 'restaurant', item: restaurant, icon: '🍽️', tab: 'food' });
+      }
+    });
+
+    // Search pickleball venues
+    PICKLEBALL_VENUES.forEach(venue => {
+      const searchableText = [venue.name, venue.subtitle, venue.neighborhood, venue.vibe].filter(Boolean).join(' ');
+      if (fuzzyMatch(searchableText, searchQuery)) {
+        results.push({ type: 'pickleball', item: venue, icon: '🎾', tab: 'pickleball' });
+      }
+    });
+
+    // Search hiking trails
+    HIKING_TRAILS.forEach(trail => {
+      const searchableText = [trail.name, trail.location, trail.difficulty, trail.why].filter(Boolean).join(' ');
+      if (fuzzyMatch(searchableText, searchQuery)) {
+        results.push({ type: 'hiking', item: trail, icon: '🥾', tab: 'explore' });
+      }
+    });
+
+    // Search activities
+    ACTIVITIES.forEach(activity => {
+      const searchableText = [activity.name, activity.category, activity.why].filter(Boolean).join(' ');
+      if (fuzzyMatch(searchableText, searchQuery)) {
+        results.push({ type: 'activity', item: activity, icon: '🎯', tab: 'explore' });
+      }
+    });
+
+    // Search day trips
+    DAY_TRIPS.forEach(trip => {
+      const searchableText = [trip.name, trip.type, trip.why, ...(trip.bestFor || [])].filter(Boolean).join(' ');
+      if (fuzzyMatch(searchableText, searchQuery)) {
+        results.push({ type: 'daytrip', item: trip, icon: '🚗', tab: 'explore' });
+      }
+    });
+
+    return results.slice(0, 10); // Limit to 10 results
+  }, [searchQuery]);
+
+  const searchResults = getSearchResults();
+
+  // Handle search result click
+  const handleResultClick = (result) => {
+    setActiveTab(result.tab);
+    setShowSearchResults(false);
+    setSearchQuery('');
+  };
+
+  // Close search results when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (searchRef.current && !searchRef.current.contains(e.target)) {
+        setShowSearchResults(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   // Save packing list to localStorage
   const togglePackingItem = (category, item) => {
@@ -6327,6 +6474,59 @@ const HomePage = ({ setActiveTab, setDetailItem }) => {
               </button>
             );
           })}
+        </div>
+
+        {/* Global Search Bar */}
+        <div ref={searchRef} className="relative">
+          <div className="relative">
+            <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setShowSearchResults(e.target.value.length > 0);
+              }}
+              onFocus={() => searchQuery && setShowSearchResults(true)}
+              placeholder={t('common.searchPlaceholder')}
+              className="w-full pl-10 pr-10 py-3 bg-stone-900/80 border border-stone-700/60 rounded-xl text-amber-50 placeholder-stone-500 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600/50 transition-all"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => { setSearchQuery(''); setShowSearchResults(false); }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-stone-500 hover:text-amber-400 transition-colors"
+              >
+                <X size={16} />
+              </button>
+            )}
+          </div>
+
+          {/* Search Results Dropdown */}
+          {showSearchResults && searchResults.length > 0 && (
+            <div className="absolute top-full left-0 right-0 mt-2 bg-stone-900 border border-stone-700/60 rounded-xl shadow-xl z-50 max-h-80 overflow-y-auto">
+              {searchResults.map((result, idx) => (
+                <button
+                  key={`${result.type}-${result.item.id || idx}`}
+                  onClick={() => handleResultClick(result)}
+                  className="w-full flex items-center gap-3 px-4 py-3 hover:bg-stone-800/70 transition-colors text-left border-b border-stone-800/50 last:border-0"
+                >
+                  <span className="text-xl">{result.icon}</span>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-amber-50 text-sm font-medium truncate">{result.item.name}</p>
+                    <p className="text-stone-500 text-xs capitalize">{result.type}</p>
+                  </div>
+                  <ChevronRight size={16} className="text-stone-500" />
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* No Results */}
+          {showSearchResults && searchQuery && searchResults.length === 0 && (
+            <div className="absolute top-full left-0 right-0 mt-2 bg-stone-900 border border-stone-700/60 rounded-xl shadow-xl z-50 p-4 text-center">
+              <p className="text-stone-400 text-sm">No results found for "{searchQuery}"</p>
+            </div>
+          )}
         </div>
 
         {/* Overview Tab */}
@@ -6766,20 +6966,21 @@ const GolfPage = ({ setDetailItem }) => {
   // Get user's golf favorites
   const userGolfFavorites = getFavorites(activeUserId, 'golf');
 
-  // Search filter function
+  // Search filter function with fuzzy matching
   const matchesSearch = (course, query) => {
     if (!query) return true;
-    const searchLower = query.toLowerCase();
-    return (
-      course.name?.toLowerCase().includes(searchLower) ||
-      course.type?.toLowerCase().includes(searchLower) ||
-      course.difficulty?.toLowerCase().includes(searchLower) ||
-      course.architect?.toLowerCase().includes(searchLower) ||
-      course.vibe?.toLowerCase().includes(searchLower) ||
-      course.address?.toLowerCase().includes(searchLower) ||
-      course.insiderTip?.toLowerCase().includes(searchLower) ||
-      course.amenities?.some(a => a.toLowerCase().includes(searchLower))
-    );
+    // Combine all searchable fields into one string for fuzzy matching
+    const searchableText = [
+      course.name,
+      course.type,
+      course.difficulty,
+      course.architect,
+      course.vibe,
+      course.address,
+      course.insiderTip,
+      ...(course.amenities || [])
+    ].filter(Boolean).join(' ');
+    return fuzzyMatch(searchableText, query);
   };
 
   // Clear search handler
@@ -7400,20 +7601,20 @@ const PickleballPage = () => {
   // Get user's pickleball favorites
   const userPickleballFavorites = getFavorites(activeUserId, 'pickleball');
 
-  // Search filter function for pickleball venues
+  // Search filter function for pickleball venues with fuzzy matching
   const matchesSearch = (venue, query) => {
     if (!query) return true;
-    const searchLower = query.toLowerCase();
-    return (
-      venue.name?.toLowerCase().includes(searchLower) ||
-      venue.subtitle?.toLowerCase().includes(searchLower) ||
-      venue.neighborhood?.toLowerCase().includes(searchLower) ||
-      venue.why?.toLowerCase().includes(searchLower) ||
-      venue.vibe?.toLowerCase().includes(searchLower) ||
-      venue.skillLevel?.toLowerCase().includes(searchLower) ||
-      venue.amenities?.some(a => a.toLowerCase().includes(searchLower)) ||
-      venue.insiderTip?.toLowerCase().includes(searchLower)
-    );
+    const searchableText = [
+      venue.name,
+      venue.subtitle,
+      venue.neighborhood,
+      venue.why,
+      venue.vibe,
+      venue.skillLevel,
+      venue.insiderTip,
+      ...(venue.amenities || [])
+    ].filter(Boolean).join(' ');
+    return fuzzyMatch(searchableText, query);
   };
 
   // Clear search handler
@@ -7673,19 +7874,19 @@ const FoodPage = () => {
   // Get user's restaurant favorites
   const userRestaurantFavorites = getFavorites(activeUserId, 'restaurants');
 
-  // Search filter function for restaurants
+  // Search filter function for restaurants with fuzzy matching
   const matchesSearch = (restaurant, query) => {
     if (!query) return true;
-    const searchLower = query.toLowerCase();
-    return (
-      restaurant.name?.toLowerCase().includes(searchLower) ||
-      restaurant.neighborhood?.toLowerCase().includes(searchLower) ||
-      restaurant.why?.toLowerCase().includes(searchLower) ||
-      restaurant.tags?.some(tag => tag.toLowerCase().includes(searchLower)) ||
-      restaurant.fullDescription?.toLowerCase().includes(searchLower) ||
-      restaurant.insiderTip?.toLowerCase().includes(searchLower) ||
-      restaurant.signatureDish?.name?.toLowerCase().includes(searchLower)
-    );
+    const searchableText = [
+      restaurant.name,
+      restaurant.neighborhood,
+      restaurant.why,
+      restaurant.fullDescription,
+      restaurant.insiderTip,
+      restaurant.signatureDish?.name,
+      ...(restaurant.tags || [])
+    ].filter(Boolean).join(' ');
+    return fuzzyMatch(searchableText, query);
   };
 
   // Get filtered restaurants for current tab
@@ -7978,45 +8179,45 @@ const ExplorePage = () => {
     return 0;
   };
 
-  // Search filter function for hiking trails
+  // Search filter function for hiking trails with fuzzy matching
   const matchesHikingSearch = (trail, query) => {
     if (!query) return true;
-    const searchLower = query.toLowerCase();
-    return (
-      trail.name?.toLowerCase().includes(searchLower) ||
-      trail.location?.toLowerCase().includes(searchLower) ||
-      trail.difficulty?.toLowerCase().includes(searchLower) ||
-      trail.why?.toLowerCase().includes(searchLower) ||
-      trail.scenicHighlight?.toLowerCase().includes(searchLower) ||
-      trail.insiderTip?.toLowerCase().includes(searchLower)
-    );
+    const searchableText = [
+      trail.name,
+      trail.location,
+      trail.difficulty,
+      trail.why,
+      trail.scenicHighlight,
+      trail.insiderTip
+    ].filter(Boolean).join(' ');
+    return fuzzyMatch(searchableText, query);
   };
 
-  // Search filter function for activities
+  // Search filter function for activities with fuzzy matching
   const matchesActivitySearch = (activity, query) => {
     if (!query) return true;
-    const searchLower = query.toLowerCase();
-    return (
-      activity.name?.toLowerCase().includes(searchLower) ||
-      activity.category?.toLowerCase().includes(searchLower) ||
-      activity.why?.toLowerCase().includes(searchLower) ||
-      activity.decemberTip?.toLowerCase().includes(searchLower) ||
-      activity.insiderTip?.toLowerCase().includes(searchLower)
-    );
+    const searchableText = [
+      activity.name,
+      activity.category,
+      activity.why,
+      activity.decemberTip,
+      activity.insiderTip
+    ].filter(Boolean).join(' ');
+    return fuzzyMatch(searchableText, query);
   };
 
-  // Search filter function for day trips
+  // Search filter function for day trips with fuzzy matching
   const matchesDayTripSearch = (trip, query) => {
     if (!query) return true;
-    const searchLower = query.toLowerCase();
-    return (
-      trip.name?.toLowerCase().includes(searchLower) ||
-      trip.type?.toLowerCase().includes(searchLower) ||
-      trip.why?.toLowerCase().includes(searchLower) ||
-      trip.decemberPerks?.toLowerCase().includes(searchLower) ||
-      trip.bestFor?.some(b => b.toLowerCase().includes(searchLower)) ||
-      trip.insiderTip?.toLowerCase().includes(searchLower)
-    );
+    const searchableText = [
+      trip.name,
+      trip.type,
+      trip.why,
+      trip.decemberPerks,
+      trip.insiderTip,
+      ...(trip.bestFor || [])
+    ].filter(Boolean).join(' ');
+    return fuzzyMatch(searchableText, query);
   };
 
   // Clear search handler

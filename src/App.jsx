@@ -3158,7 +3158,7 @@ const NavBar = ({ activeTab, setActiveTab, onUserClick }) => {
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 bg-gradient-to-t from-stone-950 via-stone-950 to-stone-950/95 backdrop-blur-xl border-t border-amber-900/30 z-50">
-      {/* User Indicator & Language Toggle - positioned above nav */}
+      {/* User Indicator - positioned above nav */}
       <div className="absolute -top-10 left-4 right-4 flex justify-between items-center">
         {/* User Indicator */}
         {activeUser && (
@@ -3176,15 +3176,6 @@ const NavBar = ({ activeTab, setActiveTab, onUserClick }) => {
             <ChevronDown size={12} className="text-stone-500" />
           </button>
         )}
-
-        {/* Language Toggle - Prominent */}
-        <button
-          onClick={toggleLanguage}
-          className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 border border-violet-400/30 rounded-xl text-sm font-semibold text-white shadow-lg shadow-violet-500/30 transition-all active:scale-95 ml-auto"
-        >
-          <Globe size={18} />
-          <span>{language === 'en' ? '🇻🇳 Dịch' : '🇺🇸 Translate'}</span>
-        </button>
       </div>
 
       <div className="flex justify-around items-center py-2 px-1 max-w-lg mx-auto pb-6">
@@ -9977,6 +9968,22 @@ ${context}`;
   );
 };
 
+// ==================== TRANSLATE BUTTON (Fixed Top Right) ====================
+
+const TranslateButton = () => {
+  const { language, toggleLanguage } = useLanguage();
+
+  return (
+    <button
+      onClick={toggleLanguage}
+      className="fixed top-4 right-4 z-50 flex items-center gap-2 px-4 py-3 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 border border-violet-400/30 rounded-xl text-sm font-semibold text-white shadow-lg shadow-violet-500/30 transition-all active:scale-95"
+    >
+      <Globe size={20} />
+      <span>{language === 'en' ? '🇻🇳 Dịch sang Tiếng Việt' : '🇺🇸 Translate to English'}</span>
+    </button>
+  );
+};
+
 // ==================== APP CONTENT (Inside UserProvider) ====================
 
 const AppContent = () => {
@@ -10024,6 +10031,9 @@ const AppContent = () => {
               }
               .animate-slide-up { animation: slide-up 0.3s ease-out; }
             `}</style>
+
+            {/* Fixed Translate Button - Top Right */}
+            <TranslateButton />
 
             {activeTab === 'home' && <HomePage setActiveTab={setActiveTab} setDetailItem={setDetailItem} />}
             {activeTab === 'golf' && <GolfPage setDetailItem={setDetailItem} />}

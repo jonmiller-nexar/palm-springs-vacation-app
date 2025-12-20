@@ -14,8 +14,8 @@ const ACCOMMODATION = {
     email: "brettgrodeck@gmail.com"
   },
   wifi: {
-    network: "Mira Grande Guest",
-    password: "Grande"
+    network: "Mira Grande",
+    password: "3105697880"
   },
   codes: {
     gateEntry: "1159",

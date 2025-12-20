@@ -3177,13 +3177,13 @@ const NavBar = ({ activeTab, setActiveTab, onUserClick }) => {
           </button>
         )}
 
-        {/* Language Toggle */}
+        {/* Language Toggle - Prominent */}
         <button
           onClick={toggleLanguage}
-          className="flex items-center gap-1.5 px-2.5 py-1.5 bg-stone-900/90 border border-stone-700/50 rounded-full text-[10px] font-medium text-stone-400 hover:text-amber-400 hover:border-amber-600/50 transition-all shadow-lg backdrop-blur-sm ml-auto"
+          className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 border border-violet-400/30 rounded-xl text-sm font-semibold text-white shadow-lg shadow-violet-500/30 transition-all active:scale-95 ml-auto"
         >
-          <Globe size={12} />
-          <span className="uppercase">{language}</span>
+          <Globe size={18} />
+          <span>{language === 'en' ? '🇻🇳 Dịch' : '🇺🇸 Translate'}</span>
         </button>
       </div>
 
@@ -9815,18 +9815,28 @@ ${context}`;
 
   return (
     <>
-      {/* Floating Chat Button */}
+      {/* Floating AI Chat Button - Large & Prominent */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`fixed bottom-28 right-4 w-14 h-14 rounded-full bg-gradient-to-br from-teal-500 to-emerald-500 shadow-2xl shadow-teal-500/30 flex items-center justify-center text-white hover:scale-110 active:scale-95 transition-all z-40 ${!isOpen ? 'animate-bounce-subtle' : ''}`}
-        aria-label={isOpen ? 'Close chat' : 'Open chat assistant'}
+        className={`fixed bottom-28 right-4 flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-teal-500 via-emerald-500 to-teal-500 bg-[length:200%_100%] shadow-2xl shadow-teal-500/40 text-white font-semibold hover:scale-105 active:scale-95 transition-all z-40 ${!isOpen ? 'animate-shimmer' : ''}`}
+        aria-label={isOpen ? 'Close chat' : 'Open AI assistant'}
       >
-        {isOpen ? <X size={24} /> : <MessageCircle size={24} />}
+        {isOpen ? (
+          <>
+            <X size={22} />
+            <span className="text-sm">Close</span>
+          </>
+        ) : (
+          <>
+            <Sparkles size={22} />
+            <span className="text-sm">Ask AI</span>
+          </>
+        )}
       </button>
 
-      {/* Chat Panel */}
+      {/* Chat Panel - Larger */}
       {isOpen && (
-        <div className="fixed bottom-28 right-4 w-[calc(100vw-2rem)] sm:w-[380px] h-[500px] sm:h-[550px] bg-stone-950 rounded-3xl shadow-2xl border border-stone-800/80 flex flex-col overflow-hidden z-40 animate-slide-up">
+        <div className="fixed bottom-28 right-4 w-[calc(100vw-2rem)] sm:w-[420px] h-[550px] sm:h-[600px] bg-stone-950 rounded-3xl shadow-2xl border border-stone-800/80 flex flex-col overflow-hidden z-40 animate-slide-up">
           {/* Header */}
           <div className="bg-gradient-to-r from-teal-600 to-emerald-600 p-4 flex items-center justify-between flex-shrink-0">
             <div className="flex items-center gap-2 text-white">
@@ -9955,12 +9965,12 @@ ${context}`;
 
       {/* Custom animation styles */}
       <style>{`
-        @keyframes bounce-subtle {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-4px); }
+        @keyframes shimmer {
+          0% { background-position: 200% 0; }
+          100% { background-position: -200% 0; }
         }
-        .animate-bounce-subtle {
-          animation: bounce-subtle 2s ease-in-out 3;
+        .animate-shimmer {
+          animation: shimmer 3s ease-in-out infinite;
         }
       `}</style>
     </>

@@ -3932,7 +3932,8 @@ const WeatherCard = ({ compact }) => {
   // Get day name from date string
   const getDayName = (dateString, index) => {
     if (index === 0) return 'Today';
-    const date = new Date(dateString);
+    if (index === 1) return 'Tmrw';
+    const date = new Date(dateString + 'T12:00:00');
     return date.toLocaleDateString('en-US', { weekday: 'short' });
   };
 
